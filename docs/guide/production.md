@@ -55,8 +55,8 @@ The production entry imports the generated bundle and installs its loader before
 // src/prod.ts
 import express from 'express'
 import { createBundleLoader } from 'visle'
-import bundle from '../dist/server/visle-bundle.js'
 
+import bundle from '../dist/server/visle-bundle.js'
 import { app, render } from './app.ts'
 
 render.setLoader(createBundleLoader(bundle))

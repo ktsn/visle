@@ -22,6 +22,12 @@ afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true })
 })
 
+function writeEntry(relativePath: string): void {
+  const filePath = path.join(root, 'src/pages', relativePath)
+  fs.mkdirSync(path.dirname(filePath), { recursive: true })
+  fs.writeFileSync(filePath, '<template><div /></template>\n<style>.page { color: red }</style>')
+}
+
 describe('createDevManifest', () => {
   let server: ViteDevServer | undefined
 
@@ -45,12 +51,6 @@ describe('createDevManifest', () => {
       logLevel: 'silent',
     })
     return server
-  }
-
-  function writeEntry(relativePath: string): void {
-    const filePath = path.join(root, 'src/pages', relativePath)
-    fs.mkdirSync(path.dirname(filePath), { recursive: true })
-    fs.writeFileSync(filePath, '<template><div /></template>\n<style>.page { color: red }</style>')
   }
 
   test('returns the Vite development client without the islands bootstrap', async () => {
