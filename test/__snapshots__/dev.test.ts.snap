@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Dev Server SSR > 'CSS import in script' 1`] = `
+exports[`Dev Server SSR > CSS import in script 1`] = `
 <link
   rel="stylesheet"
   href="/styles/imported.css"
@@ -18,7 +18,7 @@ exports[`Dev Server SSR > 'CSS import in script' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'CSS modules' 1`] = `
+exports[`Dev Server SSR > CSS modules 1`] = `
 <link
   rel="stylesheet"
   href="/pages/with-css-module.vue?vue&type=style&index=0&lang.module.css"
@@ -34,40 +34,7 @@ exports[`Dev Server SSR > 'CSS modules' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'CSS with style src alias' 1`] = `
-<link
-  rel="stylesheet"
-  href="/pages/with-css-src-alias.vue?vue&type=style&index=0&lang.css"
->
-<link
-  rel="stylesheet"
-  href="/styles/alias-counter.css?vue&type=style&index=0&src=[src]&scoped=[scoped]&lang.css"
->
-<script
-  type="module"
-  src="/@vite/client"
-  async
->
-</script>
-<script
-  type="module"
-  src="/@visle/bootstrap"
-  async
->
-</script>
-<div>
-  <h1>
-    Alias Styled Page
-  </h1>
-  <vue-island entry="/components/AliasStyledCounter.vue">
-    <button data-v-[scoped]>
-      Alias Styled Count: 0
-    </button>
-  </vue-island>
-</div>
-`;
-
-exports[`Dev Server SSR > 'CSS with style src' 1`] = `
+exports[`Dev Server SSR > CSS with style src 1`] = `
 <link
   rel="stylesheet"
   href="/pages/with-css-src.vue?vue&type=style&index=0&lang.css"
@@ -100,7 +67,40 @@ exports[`Dev Server SSR > 'CSS with style src' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Component in subdirectory' 1`] = `
+exports[`Dev Server SSR > CSS with style src alias 1`] = `
+<link
+  rel="stylesheet"
+  href="/pages/with-css-src-alias.vue?vue&type=style&index=0&lang.css"
+>
+<link
+  rel="stylesheet"
+  href="/styles/alias-counter.css?vue&type=style&index=0&src=[src]&scoped=[scoped]&lang.css"
+>
+<script
+  type="module"
+  src="/@vite/client"
+  async
+>
+</script>
+<script
+  type="module"
+  src="/@visle/bootstrap"
+  async
+>
+</script>
+<div>
+  <h1>
+    Alias Styled Page
+  </h1>
+  <vue-island entry="/components/AliasStyledCounter.vue">
+    <button data-v-[scoped]>
+      Alias Styled Count: 0
+    </button>
+  </vue-island>
+</div>
+`;
+
+exports[`Dev Server SSR > Component in subdirectory 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -112,7 +112,7 @@ exports[`Dev Server SSR > 'Component in subdirectory' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Component with CSS' 1`] = `
+exports[`Dev Server SSR > Component with CSS 1`] = `
 <link
   rel="stylesheet"
   href="/pages/with-css.vue?vue&type=style&index=0&lang.css"
@@ -145,7 +145,7 @@ exports[`Dev Server SSR > 'Component with CSS' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Component with island' 1`] = `
+exports[`Dev Server SSR > Component with island 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -170,7 +170,7 @@ exports[`Dev Server SSR > 'Component with island' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Component with props' 1`] = `
+exports[`Dev Server SSR > Component with props 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -182,7 +182,7 @@ exports[`Dev Server SSR > 'Component with props' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Dynamic import shared CSS' 1`] = `
+exports[`Dev Server SSR > Dynamic import shared CSS 1`] = `
 <link
   rel="stylesheet"
   href="/pages/with-dynamic-shared-css.vue?vue&type=style&index=0&lang.css"
@@ -219,7 +219,7 @@ exports[`Dev Server SSR > 'Dynamic import shared CSS' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Full HTML document with head/body' 1`] = `
+exports[`Dev Server SSR > Full HTML document with head/body 1`] = `
 <html>
   <head>
     <title>
@@ -251,7 +251,7 @@ exports[`Dev Server SSR > 'Full HTML document with head/body' 1`] = `
 </html>
 `;
 
-exports[`Dev Server SSR > 'Island with alias import' 1`] = `
+exports[`Dev Server SSR > Island with alias import 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -276,7 +276,7 @@ exports[`Dev Server SSR > 'Island with alias import' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Island with barrel import' 1`] = `
+exports[`Dev Server SSR > Island with barrel import 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -304,7 +304,7 @@ exports[`Dev Server SSR > 'Island with barrel import' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Island with named import' 1`] = `
+exports[`Dev Server SSR > Island with named import 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -332,32 +332,7 @@ exports[`Dev Server SSR > 'Island with named import' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Island with options API renamed compo…' 1`] = `
-<script
-  type="module"
-  src="/@vite/client"
-  async
->
-</script>
-<script
-  type="module"
-  src="/@visle/bootstrap"
-  async
->
-</script>
-<div>
-  <h1>
-    Options API Renamed Page
-  </h1>
-  <vue-island entry="/components/OptionsCounter.vue">
-    <button>
-      Options Count: 0
-    </button>
-  </vue-island>
-</div>
-`;
-
-exports[`Dev Server SSR > 'Island with options API' 1`] = `
+exports[`Dev Server SSR > Island with options API 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -382,7 +357,32 @@ exports[`Dev Server SSR > 'Island with options API' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Island with props' 1`] = `
+exports[`Dev Server SSR > Island with options API renamed compone… 1`] = `
+<script
+  type="module"
+  src="/@vite/client"
+  async
+>
+</script>
+<script
+  type="module"
+  src="/@visle/bootstrap"
+  async
+>
+</script>
+<div>
+  <h1>
+    Options API Renamed Page
+  </h1>
+  <vue-island entry="/components/OptionsCounter.vue">
+    <button>
+      Options Count: 0
+    </button>
+  </vue-island>
+</div>
+`;
+
+exports[`Dev Server SSR > Island with props 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -407,7 +407,7 @@ exports[`Dev Server SSR > 'Island with props' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Markdown entry component' 1`] = `
+exports[`Dev Server SSR > Markdown entry component 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -424,7 +424,7 @@ exports[`Dev Server SSR > 'Markdown entry component' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Multiple islands on the same page' 1`] = `
+exports[`Dev Server SSR > Multiple islands on the same page 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -451,7 +451,7 @@ exports[`Dev Server SSR > 'Multiple islands on the same page' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Named export' 1`] = `
+exports[`Dev Server SSR > Named export 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -481,7 +481,7 @@ exports[`Dev Server SSR > 'Named export' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Nested island' 1`] = `
+exports[`Dev Server SSR > Nested island 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -508,7 +508,7 @@ exports[`Dev Server SSR > 'Nested island' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Non-ascii file name' 1`] = `
+exports[`Dev Server SSR > Non-ascii file name 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -520,7 +520,7 @@ exports[`Dev Server SSR > 'Non-ascii file name' 1`] = `
 </p>
 `;
 
-exports[`Dev Server SSR > 'SVG image asset' 1`] = `
+exports[`Dev Server SSR > SVG image asset 1`] = `
 <link
   rel="stylesheet"
   href="/pages/with-svg-img.vue?vue&type=style&index=0&lang.css"
@@ -553,7 +553,7 @@ exports[`Dev Server SSR > 'SVG image asset' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Same component as island and server' 1`] = `
+exports[`Dev Server SSR > Same component as island and server 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -581,7 +581,7 @@ exports[`Dev Server SSR > 'Same component as island and server' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Server component with slot' 1`] = `
+exports[`Dev Server SSR > Server component with slot 1`] = `
 <script
   type="module"
   src="/@vite/client"
@@ -604,7 +604,7 @@ exports[`Dev Server SSR > 'Server component with slot' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Shared CSS common chunk' 1`] = `
+exports[`Dev Server SSR > Shared CSS common chunk 1`] = `
 <link
   rel="stylesheet"
   href="/pages/with-shared-css.vue?vue&type=style&index=0&lang.css"
@@ -637,7 +637,7 @@ exports[`Dev Server SSR > 'Shared CSS common chunk' 1`] = `
 </div>
 `;
 
-exports[`Dev Server SSR > 'Static component rendering' 1`] = `
+exports[`Dev Server SSR > Static component rendering 1`] = `
 <script
   type="module"
   src="/@vite/client"
