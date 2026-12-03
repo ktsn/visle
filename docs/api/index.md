@@ -8,6 +8,7 @@ Creates a render function that renders Vue components to HTML strings.
 
 ```ts
 import { createBundleLoader, createRender } from 'visle'
+
 import bundle from './dist/server/visle-bundle.js'
 
 const render = createRender({ loader: createBundleLoader(bundle) })
@@ -46,6 +47,7 @@ Creates a platform-neutral loader from a generated entry bundle and manifest sou
 
 ```ts
 import { createBundleLoader } from 'visle'
+
 import bundle from './dist/server/visle-bundle.js'
 
 render.setLoader(createBundleLoader(bundle))

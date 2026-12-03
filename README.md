@@ -78,6 +78,7 @@ Create a server file (e.g. `server.ts`) that uses `createRender()` to render pag
 // server.ts
 import express from 'express'
 import { createBundleLoader, createRender } from 'visle'
+
 import bundle from './dist/server/visle-bundle.js'
 
 const app = express()

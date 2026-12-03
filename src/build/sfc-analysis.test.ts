@@ -358,12 +358,12 @@ describe('buildImportMap', () => {
   })
 })
 
-describe('findVClientElements', () => {
-  function parseTemplate(template: string) {
-    const descriptor = parseSfc(`<template>${template}</template>`)
-    return descriptor.template!.ast!.children
-  }
+function parseTemplate(template: string) {
+  const descriptor = parseSfc(`<template>${template}</template>`)
+  return descriptor.template!.ast!.children
+}
 
+describe('findVClientElements', () => {
   test('finds element with v-client:load', () => {
     const children = parseTemplate('<Counter v-client:load />')
     const results = findVClientElements(children)
