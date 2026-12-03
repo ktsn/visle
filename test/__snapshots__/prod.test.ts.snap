@@ -603,35 +603,35 @@ declare module 'visle' {
   import type { ComponentProps } from 'visle'
 
   interface VisleEntries {
-    'with-visible-island': ComponentProps<typeof import('./pages/with-visible-island.vue')['default']>
-    'with-svg-img': ComponentProps<typeof import('./pages/with-svg-img.vue')['default']>
-    'with-slot': ComponentProps<typeof import('./pages/with-slot.vue')['default']>
-    'with-shared-css': ComponentProps<typeof import('./pages/with-shared-css.vue')['default']>
-    'with-props': ComponentProps<typeof import('./pages/with-props.vue')['default']>
-    'with-options-api': ComponentProps<typeof import('./pages/with-options-api.vue')['default']>
-    'with-options-api-renamed': ComponentProps<typeof import('./pages/with-options-api-renamed.vue')['default']>
-    'with-nested-island': ComponentProps<typeof import('./pages/with-nested-island.vue')['default']>
-    'with-named-import': ComponentProps<typeof import('./pages/with-named-import.vue')['default']>
-    'with-multiple-islands': ComponentProps<typeof import('./pages/with-multiple-islands.vue')['default']>
-    'with-mount-variation': ComponentProps<typeof import('./pages/with-mount-variation.vue')['default']>
-    'with-media-island': ComponentProps<typeof import('./pages/with-media-island.vue')['default']>
-    'with-island': ComponentProps<typeof import('./pages/with-island.vue')['default']>
-    'with-island-props': ComponentProps<typeof import('./pages/with-island-props.vue')['default']>
-    'with-island-alias': ComponentProps<typeof import('./pages/with-island-alias.vue')['default']>
-    'with-idle-island': ComponentProps<typeof import('./pages/with-idle-island.vue')['default']>
-    'with-dynamic-shared-css': ComponentProps<typeof import('./pages/with-dynamic-shared-css.vue')['default']>
-    'with-css': ComponentProps<typeof import('./pages/with-css.vue')['default']>
-    'with-css-src': ComponentProps<typeof import('./pages/with-css-src.vue')['default']>
-    'with-css-src-alias': ComponentProps<typeof import('./pages/with-css-src-alias.vue')['default']>
-    'with-css-module': ComponentProps<typeof import('./pages/with-css-module.vue')['default']>
-    'with-css-import': ComponentProps<typeof import('./pages/with-css-import.vue')['default']>
-    'with-barrel-import': ComponentProps<typeof import('./pages/with-barrel-import.vue')['default']>
-    'static': ComponentProps<typeof import('./pages/static.vue')['default']>
-    'non-ascii-テスト': ComponentProps<typeof import('./pages/non-ascii-テスト.vue')['default']>
-    'named-export': ComponentProps<typeof import('./pages/named-export.vue')['default']>
     'document': ComponentProps<typeof import('./pages/document.vue')['default']>
-    'nested/index': ComponentProps<typeof import('./pages/nested/index.vue')['default']>
     'markdown-page': ComponentProps<typeof import('./pages/markdown-page.md')['default']>
+    'named-export': ComponentProps<typeof import('./pages/named-export.vue')['default']>
+    'nested/index': ComponentProps<typeof import('./pages/nested/index.vue')['default']>
+    'non-ascii-テスト': ComponentProps<typeof import('./pages/non-ascii-テスト.vue')['default']>
+    'static': ComponentProps<typeof import('./pages/static.vue')['default']>
+    'with-barrel-import': ComponentProps<typeof import('./pages/with-barrel-import.vue')['default']>
+    'with-css-import': ComponentProps<typeof import('./pages/with-css-import.vue')['default']>
+    'with-css-module': ComponentProps<typeof import('./pages/with-css-module.vue')['default']>
+    'with-css-src-alias': ComponentProps<typeof import('./pages/with-css-src-alias.vue')['default']>
+    'with-css-src': ComponentProps<typeof import('./pages/with-css-src.vue')['default']>
+    'with-css': ComponentProps<typeof import('./pages/with-css.vue')['default']>
+    'with-dynamic-shared-css': ComponentProps<typeof import('./pages/with-dynamic-shared-css.vue')['default']>
+    'with-idle-island': ComponentProps<typeof import('./pages/with-idle-island.vue')['default']>
+    'with-island-alias': ComponentProps<typeof import('./pages/with-island-alias.vue')['default']>
+    'with-island-props': ComponentProps<typeof import('./pages/with-island-props.vue')['default']>
+    'with-island': ComponentProps<typeof import('./pages/with-island.vue')['default']>
+    'with-media-island': ComponentProps<typeof import('./pages/with-media-island.vue')['default']>
+    'with-mount-variation': ComponentProps<typeof import('./pages/with-mount-variation.vue')['default']>
+    'with-multiple-islands': ComponentProps<typeof import('./pages/with-multiple-islands.vue')['default']>
+    'with-named-import': ComponentProps<typeof import('./pages/with-named-import.vue')['default']>
+    'with-nested-island': ComponentProps<typeof import('./pages/with-nested-island.vue')['default']>
+    'with-options-api-renamed': ComponentProps<typeof import('./pages/with-options-api-renamed.vue')['default']>
+    'with-options-api': ComponentProps<typeof import('./pages/with-options-api.vue')['default']>
+    'with-props': ComponentProps<typeof import('./pages/with-props.vue')['default']>
+    'with-shared-css': ComponentProps<typeof import('./pages/with-shared-css.vue')['default']>
+    'with-slot': ComponentProps<typeof import('./pages/with-slot.vue')['default']>
+    'with-svg-img': ComponentProps<typeof import('./pages/with-svg-img.vue')['default']>
+    'with-visible-island': ComponentProps<typeof import('./pages/with-visible-island.vue')['default']>
   }
 }
 export {}

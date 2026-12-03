@@ -22,6 +22,22 @@ describe('generateEntryTypesCode', () => {
     )
   })
 
+  test('generates the same declarations regardless of component discovery order', () => {
+    const entryDir = asAbs('/project/pages')
+    const dtsDir = asAbs('/project')
+    const componentIds = [
+      asAbs('/project/pages/post.md'),
+      asAbs('/project/pages/nested/index.vue'),
+      asAbs('/project/pages/home.vue'),
+    ]
+    const entryExt = ['.vue', '.md']
+
+    const result = generateEntryTypesCode(entryDir, dtsDir, componentIds, entryExt)
+    const reversed = generateEntryTypesCode(entryDir, dtsDir, componentIds.toReversed(), entryExt)
+
+    expect(result).toBe(reversed)
+  })
+
   test('handles nested components', () => {
     const entryDir = asAbs('/project/pages')
     const dtsDir = asAbs('/project')

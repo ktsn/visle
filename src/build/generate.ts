@@ -146,7 +146,8 @@ export function generateComponentWrapperCode(
  *
  * @param entryDir Entry components directory (VisleConfig#entryDir)
  * @param dtsDir Output directory of the d.ts file (dirname of VisleConfig#dts)
- * @param componentIds All entry component file paths
+ * @param componentIds Absolute entry component paths in any order
+ * @param entryExt Configured entry filename suffixes (for example, `.vue`)
  * @returns Generated d.ts content
  */
 export function generateEntryTypesCode(
@@ -156,6 +157,7 @@ export function generateEntryTypesCode(
   entryExt: string[],
 ): string {
   const entries = componentIds
+    .toSorted()
     .map((id) => {
       const key = stripEntryExt(relative(entryDir, id), entryExt)
       const importPath = relative(dtsDir, id)
