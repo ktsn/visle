@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Client-side Hydration > 'Island with barrel import' 1`] = `
+exports[`Client-side Hydration > Island with barrel import 1`] = `
 <div>
   <h1>
     Page
@@ -16,7 +16,7 @@ exports[`Client-side Hydration > 'Island with barrel import' 1`] = `
 </div>
 `;
 
-exports[`Client-side Hydration > 'Island with idle strategy' 1`] = `
+exports[`Client-side Hydration > Island with idle strategy 1`] = `
 <div>
   <vue-island
     entry="/assets/Counter-[hash].js"
@@ -30,7 +30,7 @@ exports[`Client-side Hydration > 'Island with idle strategy' 1`] = `
 </div>
 `;
 
-exports[`Client-side Hydration > 'Island with media strategy' 1`] = `
+exports[`Client-side Hydration > Island with media strategy 1`] = `
 <div>
   <vue-island
     entry="/assets/Counter-[hash].js"
@@ -45,7 +45,7 @@ exports[`Client-side Hydration > 'Island with media strategy' 1`] = `
 </div>
 `;
 
-exports[`Client-side Hydration > 'Island with named import' 1`] = `
+exports[`Client-side Hydration > Island with named import 1`] = `
 <div>
   <h1>
     Page
@@ -61,7 +61,7 @@ exports[`Client-side Hydration > 'Island with named import' 1`] = `
 </div>
 `;
 
-exports[`Client-side Hydration > 'Island with props' 1`] = `
+exports[`Client-side Hydration > Island with props 1`] = `
 <div>
   <vue-island
     entry="/assets/Counter-[hash].js"
@@ -74,7 +74,7 @@ exports[`Client-side Hydration > 'Island with props' 1`] = `
 </div>
 `;
 
-exports[`Client-side Hydration > 'Island with visible strategy' 1`] = `
+exports[`Client-side Hydration > Island with visible strategy 1`] = `
 <div>
   <div style="height:2000px;">
     Spacer
@@ -91,7 +91,7 @@ exports[`Client-side Hydration > 'Island with visible strategy' 1`] = `
 </div>
 `;
 
-exports[`Client-side Hydration > 'Multiple islands on the same page' 1`] = `
+exports[`Client-side Hydration > Multiple islands on the same page 1`] = `
 <div>
   <vue-island entry="/assets/CounterA-[hash].js">
     <button>
@@ -106,7 +106,7 @@ exports[`Client-side Hydration > 'Multiple islands on the same page' 1`] = `
 </div>
 `;
 
-exports[`Client-side Hydration > 'Nested island' 1`] = `
+exports[`Client-side Hydration > Nested island 1`] = `
 <div>
   <vue-island entry="/assets/Outer-[hash].js">
     <div class="outer">
@@ -121,7 +121,7 @@ exports[`Client-side Hydration > 'Nested island' 1`] = `
 </div>
 `;
 
-exports[`Client-side Hydration > 'SVG image asset' 1`] = `
+exports[`Client-side Hydration > SVG image asset 1`] = `
 <div class="wrapper">
   <h1>
     SVG Image
