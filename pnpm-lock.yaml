@@ -210,7 +210,7 @@ importers:
         version: 3.7.0(supports-color@10.2.2)
       glob:
         specifier: ^15.0.0
-        version: 15.0.2
+        version: 15.0.3
     devDependencies:
       '@babel/types':
         specifier: 8.1.5
@@ -2465,8 +2465,8 @@ packages:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
     engines: {node: '>= 6'}
 
-  glob@15.0.2:
-    resolution: {integrity: sha512-/1BMdVXr0J+N1dQKcx8Nj7gHaJxXNAGwlqzrXigELQiILxcVpA40s7UhFB42DBafzHnqOZTPJ955/Gf308xKjA==}
+  glob@15.0.3:
+    resolution: {integrity: sha512-jS0UFLp3y/7+mmgtCmiEx/MVMXZFkDZrXXBOKwRD12dDrFCH6LAu0m1Px+irJN2ZMkS6GDpl+SWNNbujFicajg==}
     engines: {node: 20 || >=22}
 
   gopd@1.2.0:
@@ -2734,8 +2734,8 @@ packages:
       kerberos:
         optional: true
 
-  minimatch@11.0.10:
-    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
+  minimatch@11.0.12:
+    resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
     engines: {node: 20 || >=22}
 
   minipass@3.3.6:
@@ -5150,9 +5150,9 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.2:
+  glob@15.0.3:
     dependencies:
-      minimatch: 11.0.10
+      minimatch: 11.0.12
       path-scurry: 4.1.0
 
   gopd@1.2.0: {}
@@ -5407,7 +5407,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  minimatch@11.0.10:
+  minimatch@11.0.12:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.2
