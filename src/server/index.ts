@@ -1,4 +1,16 @@
-import type { AllowedComponentProps, ComponentCustomProps, VNodeProps } from 'vue'
+import type { AllowedComponentProps, ComponentCustomProps, Directive, VNodeProps } from 'vue'
+
+declare module 'vue' {
+  interface GlobalDirectives {
+    /** Hydrate an island on load, visibility, idle time, or a media query match. */
+    vClient: Directive<
+      Element,
+      undefined | { rootMargin?: string } | { timeout?: number } | string,
+      never,
+      'load' | 'visible' | 'idle' | 'media'
+    >
+  }
+}
 
 export { createRender } from './render.js'
 export { createBundleLoader } from './bundle-loader.js'
