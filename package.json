@@ -56,7 +56,7 @@
     "happy-dom": "21.0.4",
     "oxc-minify": "0.163.0",
     "playwright": "1.66.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitepress": "2.0.0-alpha.21",

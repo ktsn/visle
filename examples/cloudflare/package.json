@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vp build",
+    "type-check": "tsc -p tsconfig.type-check.json --runExternalCode",
     "check:worker": "vp build && wrangler deploy --dry-run",
     "deploy:worker": "vp build && wrangler deploy",
     "dev": "vp dev",
@@ -12,10 +13,11 @@
   "dependencies": {
     "hono": "^4.11.9",
     "visle": "workspace:*",
-    "vue": "^3.5.28"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.50.0",
+    "@vue/content-mapper": "4.0.0-alpha.13",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "wrangler": "^4.118.0"
