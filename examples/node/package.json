@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vp build",
-    "type-check": "tsc --runExternalCode --noEmit",
+    "type-check": "tsc -p tsconfig.type-check.json --runExternalCode",
     "dev": "node src/dev.ts",
     "start": "node src/prod.ts"
   },

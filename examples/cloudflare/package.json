@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vp build",
-    "type-check": "tsc --runExternalCode --noEmit",
+    "type-check": "tsc -p tsconfig.type-check.json --runExternalCode",
     "check:worker": "vp build && wrangler deploy --dry-run",
     "deploy:worker": "vp build && wrangler deploy",
     "dev": "vp dev",
