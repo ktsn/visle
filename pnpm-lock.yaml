@@ -210,7 +210,7 @@ importers:
         version: 3.7.0(supports-color@10.2.2)
       glob:
         specifier: ^15.0.0
-        version: 15.0.8
+        version: 15.0.9
     devDependencies:
       '@babel/types':
         specifier: 8.1.8
@@ -2494,8 +2494,8 @@ packages:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
     engines: {node: '>= 6'}
 
-  glob@15.0.8:
-    resolution: {integrity: sha512-7VD35dP9lPgD6E8QIlQcFxUv28cu04HE7EsLOzb4fvbJmdy3NazgLGMd+SGrZWjob0ZPYubRz95Am9M7bH/RDQ==}
+  glob@15.0.9:
+    resolution: {integrity: sha512-EhPyXcDQZ2vj4bNPJp4+W69z70+i0WgA5CwgQhvGfJ7liP7r2hFHBC3n9W6eS/dxWqOgvWLHDw26W/PO7LVsAA==}
     engines: {node: 20 || >=22}
 
   gopd@1.2.0:
@@ -2930,8 +2930,8 @@ packages:
   path-browserify@1.0.1:
     resolution: {integrity: sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g==}
 
-  path-scurry@4.1.2:
-    resolution: {integrity: sha512-oq4e9nNEdqaaFQVKfx2agcXj8kQbUq0R3dHXYuI5vOUfDKgCamsNKqvpeEaCTJa2MkYSvsfH9s2RH0CSIzoBug==}
+  path-scurry@4.1.4:
+    resolution: {integrity: sha512-BbWFe6YCp4XxBVXBsoZwkQWr+hvVJnfVQNIQ8uE1OqLklAdM2WMRtY4qrMQZHyLT7bQPrkoA4HZB7grXy9vCRw==}
     engines: {node: 20 || >=22}
 
   path-to-regexp@6.3.0:
@@ -5206,10 +5206,10 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.8:
+  glob@15.0.9:
     dependencies:
       minimatch: 11.0.19
-      path-scurry: 4.1.2
+      path-scurry: 4.1.4
 
   gopd@1.2.0: {}
 
@@ -5645,7 +5645,7 @@ snapshots:
 
   path-browserify@1.0.1: {}
 
-  path-scurry@4.1.2: {}
+  path-scurry@4.1.4: {}
 
   path-to-regexp@6.3.0: {}
 
