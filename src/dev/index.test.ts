@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 
+import { compilerOptions } from '../../test/compiler.ts'
 import { visle } from '../build/index.ts'
 import { createRender } from '../server/render.ts'
 import { createDevLoader } from './index.ts'
@@ -28,7 +29,8 @@ describe('createDevLoader', () => {
     const render = createRender()
     loader = createDevLoader({
       root,
-      plugins: [visle()],
+      cacheDir: '.vite',
+      plugins: [visle(compilerOptions())],
       resolve: {
         alias: {
           'visle/internal': path.resolve(import.meta.dirname, '../server/internal.ts'),

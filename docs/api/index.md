@@ -192,8 +192,43 @@ interface VisleConfig {
    * @vitejs/plugin-vue options
    */
   vue?: ViteVuePluginOptions
+
+  /** Replace @vitejs/plugin-vue with a Vite plugin or plugin array. */
+  vuePlugin?: Plugin | Plugin[]
 }
 ```
+
+### Using another Vue compiler
+
+By default Visle configures `@vitejs/plugin-vue` and accepts its options through `vue`.
+To replace it, install the compiler plugin in your project and pass its result to
+`vuePlugin`. Setting both options throws an error. Register the compiler only once.
+
+```ts
+import { vize } from '@vizejs/vite-plugin'
+import { visle } from 'visle/build'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [visle({ vuePlugin: vize() })],
+})
+```
+
+Visle still uses Vue's SFC parser to discover statically imported islands. It rewrites
+`v-client:load`, `visible`, `idle` and `media` and their expressions before the replacement
+plugin runs. The plugin must compile that transformed source in dev and in the style,
+client and SSR builds. Configure any additional file extensions on both plugins.
+A compiler that reads the original file from disk can bypass this transform.
+When using Vize with non-`.vue` entries such as Markdown, make sure
+`@vue/server-renderer` is resolvable from the project and matches your Vue version.
+
+In development Visle links styles from the rendered entry's SSR module graph.
+The compiler must expose the same style URLs to SSR and the browser. Before an entry
+is loaded, Visle cannot predict a replacement compiler's URLs. Vite handles styles
+inside deferred imports when the import runs and expands CSS `@import` rules in their
+parent sheet. With Vize 0.919.0 we observed that selectors imported via `@import`
+inside `<style scoped>` can remain global in both dev and production. Put rules that
+must be scoped directly in the block or use the default compiler.
 
 ## Directives
 

@@ -15,7 +15,7 @@ export function createComponentWrapper(
 
     props: {
       __visle_strategy__: String,
-      __visle_options__: Object,
+      __visle_options__: [Object, String],
     },
 
     setup(props, { slots }) {

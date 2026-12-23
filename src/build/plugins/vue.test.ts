@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises'
+import { SourceMap } from 'node:module'
 import path from 'node:path'
 
 import { createObjectProperty, createSimpleExpression } from '@vue/compiler-core'
@@ -6,6 +7,7 @@ import { createServer, type ViteDevServer } from 'vite'
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 
 import { defaultConfig, type ResolvedVisleConfig } from '../../shared/config.ts'
+import { visle } from '../index.ts'
 import { wrapVuePlugin } from './vue.ts'
 
 const root = path.resolve(__dirname, '../../..')
@@ -161,5 +163,56 @@ div { color: red; }
     // on the component for shadow DOM injection instead of injected globally
     expect(code).toContain("'styles'")
     expect(code).toContain('_style_0')
+  })
+})
+
+describe('external Vue compiler', () => {
+  test('rejects conflicting Vue options', () => {
+    expect(() => visle({ vue: {}, vuePlugin: { name: 'external' } })).toThrow(/vue and vuePlugin/)
+  })
+
+  test('passes the rewritten SFC and original expression positions to a single pre plugin', async () => {
+    const code = `<template><div><Card v-client:media = 'wide &amp;&amp; query' /></div></template>`
+    const id = '/virtual.vue'
+    let transformed = ''
+    let originalColumn: number | undefined
+
+    const server = await createServer({
+      configFile: false,
+      plugins: visle({
+        dts: null,
+        vuePlugin: {
+          name: 'external',
+          enforce: 'pre',
+          resolveId(source) {
+            return source === id ? id : null
+          },
+          load(source) {
+            return source === id ? code : null
+          },
+          transform(source, file) {
+            if (file !== id) return null
+
+            transformed = source
+            const map = new SourceMap({ sourceRoot: '', ...this.getCombinedSourcemap() })
+            const entry = map.findEntry(0, source.indexOf('query'))
+            if ('originalColumn' in entry) originalColumn = entry.originalColumn
+            return 'export default {}'
+          },
+        },
+      }),
+      server: { middlewareMode: true },
+      optimizeDeps: { noDiscovery: true },
+    })
+
+    try {
+      await server.environments.client.transformRequest(id)
+      expect(transformed).toBe(
+        code.replace('v-client:media', '__visle_strategy__="media" :__visle_options__'),
+      )
+      expect(originalColumn).toBe(code.indexOf('query'))
+    } finally {
+      await server.close()
+    }
   })
 })

@@ -42,7 +42,8 @@
     "@vitejs/plugin-vue": "^6.0.3",
     "@vue/compiler-core": "^3.5.28",
     "connect": "^3.7.0",
-    "glob": "^15.0.0"
+    "glob": "^15.0.0",
+    "magic-string": "^0.30.21"
   },
   "devDependencies": {
     "@babel/types": "8.1.8",
@@ -50,6 +51,8 @@
     "@types/diffable-html": "5.0.2",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "catalog:",
+    "@vizejs/vite-plugin": "0.919.0",
+    "@vue/server-renderer": "3.5.48",
     "bumpp": "12.3.0",
     "changelogithub": "15.0.5",
     "diffable-html": "6.0.1",

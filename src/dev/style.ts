@@ -24,7 +24,7 @@ export async function collectDevEntryCssIds(
   options: CollectDevEntryCssIdsOptions = {},
 ): Promise<string[]> {
   const root = asAbs(devServer.config.root)
-  const { entryDir, entryExt } = getVisleConfig(devServer.config)
+  const { entryDir, entryExt, vuePlugin } = getVisleConfig(devServer.config)
 
   async function getComponentCssIds(componentRelativePath: string): Promise<string[]> {
     const absPath = resolve(root, componentRelativePath)
@@ -80,29 +80,38 @@ export async function collectDevEntryCssIds(
 
   if (!entryModule) {
     // Callers can request the manifest before rendering the entry.
+    if (vuePlugin) return []
     return getComponentCssIds(`${entryDir}/${componentPath}${entryExt[0]}`)
   }
 
-  const discovered: ({ type: 'css'; id: string } | { type: 'sfc'; relativePath: string })[] = []
-  const visited = new Set<string>()
+  const urls = new Set<string>()
+  const visited = new Set<EnvironmentModuleNode>()
+  const watched = new Set<EnvironmentModuleNode>()
+
+  function watch(module: EnvironmentModuleNode): void {
+    if (watched.has(module)) return
+    watched.add(module)
+    options.onModule?.(module)
+    for (const imported of module.importedModules) watch(imported)
+  }
+
+  if (options.onModule) watch(entryModule)
 
   function walk(module: EnvironmentModuleNode): void {
-    if (!module.id || visited.has(module.id)) {
+    if (visited.has(module)) return
+    visited.add(module)
+
+    if (isCSS(module.url)) {
+      // Vite already expands @import (including media conditions) in this sheet.
+      urls.add(module.url)
       return
     }
-    visited.add(module.id)
-    options.onModule?.(module)
 
-    if (hasEntryExt(module.id, entryExt)) {
-      discovered.push({
-        type: 'sfc',
-        relativePath: relative(root, asAbs(module.id)),
-      })
-    } else if (!module.id.includes('?vue') && isCSS(module.id)) {
-      discovered.push({
-        type: 'css',
-        id: '/' + relative(root, asAbs(module.id)),
-      })
+    // Preserve Visle's parent-before-child cascade for SFC style blocks.
+    if (module.id && hasEntryExt(module.id, entryExt)) {
+      for (const imported of module.importedModules) {
+        if (/[?&]type=style(?:&|$)/.test(imported.url)) walk(imported)
+      }
     }
 
     for (const imported of module.importedModules) {
@@ -111,12 +120,7 @@ export async function collectDevEntryCssIds(
   }
   walk(entryModule)
 
-  const cssIdArrays = await Promise.all(
-    discovered.map((entry) =>
-      entry.type === 'css' ? Promise.resolve([entry.id]) : getComponentCssIds(entry.relativePath),
-    ),
-  )
-  return [...new Set(cssIdArrays.flat())]
+  return [...urls]
 }
 
 const ignoredStyleAttributes = new Set([

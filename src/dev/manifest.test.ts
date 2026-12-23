@@ -4,8 +4,10 @@ import path from 'node:path'
 import { createServer, type ViteDevServer } from 'vite'
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 
+import { compilerOptions, normalizeStyleUrl } from '../../test/compiler.ts'
 import { visle } from '../build/index.ts'
 import { islandsBootstrapPath, viteDevClientPath } from '../shared/entry.ts'
+import { getServerEnvironment } from './index.ts'
 import { createDevManifest } from './manifest.ts'
 
 const generatedDir = path.resolve(import.meta.dirname, '../../test/__generated__/dev')
@@ -22,12 +24,6 @@ afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true })
 })
 
-function writeEntry(relativePath: string): void {
-  const filePath = path.join(root, 'src/pages', relativePath)
-  fs.mkdirSync(path.dirname(filePath), { recursive: true })
-  fs.writeFileSync(filePath, '<template><div /></template>\n<style>.page { color: red }</style>')
-}
-
 describe('createDevManifest', () => {
   let server: ViteDevServer | undefined
 
@@ -40,8 +36,9 @@ describe('createDevManifest', () => {
     server = await createServer({
       configFile: false,
       root,
+      cacheDir: '.vite',
       base: options.base ?? '/',
-      plugins: [visle()],
+      plugins: [visle(compilerOptions())],
       appType: 'custom',
       server: {
         middlewareMode: true,
@@ -51,6 +48,18 @@ describe('createDevManifest', () => {
       logLevel: 'silent',
     })
     return server
+  }
+
+  async function entryManifest(
+    relativePath: string,
+    options: { base?: string; serverOrigin?: string } = {},
+  ) {
+    const filePath = path.join(root, 'src/pages', relativePath)
+    fs.mkdirSync(path.dirname(filePath), { recursive: true })
+    fs.writeFileSync(filePath, '<template><div /></template>\n<style>.page { color: red }</style>')
+    const activeServer = await createTestServer(options)
+    await getServerEnvironment(activeServer).runner.import(filePath)
+    return createDevManifest(activeServer)
   }
 
   test('returns the Vite development client without the islands bootstrap', async () => {
@@ -77,32 +86,25 @@ describe('createDevManifest', () => {
   })
 
   test('returns styles discovered from the entry component', async () => {
-    writeEntry('nested/index.vue')
-    const manifest = createDevManifest(await createTestServer())
+    const manifest = await entryManifest('nested/index.vue')
 
-    await expect(manifest.getEntryCssIds('nested/index')).resolves.toEqual([
+    expect((await manifest.getEntryCssIds('nested/index')).map(normalizeStyleUrl)).toEqual([
       '/src/pages/nested/index.vue?vue&type=style&index=0&lang.css',
     ])
   })
 
   test('applies the configured base path to development assets', async () => {
-    writeEntry('foo.vue')
-    const manifest = createDevManifest(
-      await createTestServer({ base: 'https://example.com/prefix' }),
-    )
+    const manifest = await entryManifest('foo.vue', { base: 'https://example.com/prefix' })
 
-    await expect(manifest.getEntryCssIds('foo')).resolves.toEqual([
+    expect((await manifest.getEntryCssIds('foo')).map(normalizeStyleUrl)).toEqual([
       '/prefix/src/pages/foo.vue?vue&type=style&index=0&lang.css',
     ])
   })
 
   test('applies the configured dev server origin to development assets', async () => {
-    writeEntry('foo.vue')
-    const manifest = createDevManifest(
-      await createTestServer({ serverOrigin: 'http://localhost:3000' }),
-    )
+    const manifest = await entryManifest('foo.vue', { serverOrigin: 'http://localhost:3000' })
 
-    await expect(manifest.getEntryCssIds('foo')).resolves.toEqual([
+    expect((await manifest.getEntryCssIds('foo')).map(normalizeStyleUrl)).toEqual([
       'http://localhost:3000/src/pages/foo.vue?vue&type=style&index=0&lang.css',
     ])
   })

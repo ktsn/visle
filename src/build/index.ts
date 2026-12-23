@@ -21,7 +21,7 @@ import { islandComponentsPlugin } from './plugins/island-components.js'
 import { manifestPlugin } from './plugins/manifest.js'
 import { serverTransformPlugin } from './plugins/server-transform.js'
 import { virtualFilePlugins } from './plugins/virtual-file.js'
-import { wrapVuePlugin } from './plugins/vue.js'
+import { clientDirectivePlugin, wrapVuePlugin } from './plugins/vue.js'
 
 export type { VisleConfig }
 
@@ -32,6 +32,10 @@ export type { VisleConfig }
  * with island component support.
  */
 export function visle(config: VisleConfig = {}): Plugin[] {
+  if (config.vue && config.vuePlugin) {
+    throw new Error('[visle] Cannot specify both vue and vuePlugin.')
+  }
+
   const resolvedConfig = {
     ...defaultConfig,
     ...config,
@@ -42,7 +46,9 @@ export function visle(config: VisleConfig = {}): Plugin[] {
   const { plugin: entryTypes, generate: generateEntryTypes } = entryTypesPlugin(resolvedConfig)
   const serverTransform = serverTransformPlugin(resolvedConfig.entryExt)
   const virtualFile = virtualFilePlugins(resolvedConfig, getBuildManifest)
-  const vuePlugin = wrapVuePlugin(resolvedConfig)
+  const vuePlugins = config.vuePlugin
+    ? [clientDirectivePlugin(resolvedConfig.entryExt), ...[config.vuePlugin].flat()]
+    : [wrapVuePlugin(resolvedConfig)]
 
   /**
    * Setting island component paths to the client environment input.
@@ -189,7 +195,7 @@ export function visle(config: VisleConfig = {}): Plugin[] {
     ...virtualFile,
     manifest,
     entryTypes,
-    vuePlugin,
+    ...vuePlugins,
     devStyleSSRPlugin(),
   ]
 }

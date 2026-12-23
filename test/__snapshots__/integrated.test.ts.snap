@@ -3,21 +3,21 @@
 exports[`Integrated development server > renders a component with its resolved development assets 1`] = `
 <link
   rel="stylesheet"
-  href="/base/pages/with-css.vue?vue&type=style&index=0&lang.css"
+  href="https://dev.example.com/base/pages/with-css.vue?vue&type=style&index=0&lang.css"
 >
 <link
   rel="stylesheet"
-  href="/base/components/StyledCounter.vue?vue&type=style&index=0&scoped=[scoped]&lang.css"
+  href="https://dev.example.com/base/components/StyledCounter.vue?vue&type=style&index=0&scoped=[scoped]&lang.css"
 >
 <script
   type="module"
-  src="/base/@vite/client"
+  src="https://dev.example.com/base/@vite/client"
   async
 >
 </script>
 <script
   type="module"
-  src="/base/@visle/bootstrap"
+  src="https://dev.example.com/base/@visle/bootstrap"
   async
 >
 </script>
@@ -25,7 +25,7 @@ exports[`Integrated development server > renders a component with its resolved d
   <h1>
     Styled Page
   </h1>
-  <vue-island entry="/base/components/StyledCounter.vue">
+  <vue-island entry="https://dev.example.com/base/components/StyledCounter.vue">
     <button data-v-[scoped]>
       Styled Count: 0
     </button>

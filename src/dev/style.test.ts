@@ -5,6 +5,7 @@ import path from 'node:path'
 import { createServer, type ViteDevServer } from 'vite'
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 
+import { compilerOptions, normalizeStyleUrl, useVize } from '../../test/compiler.ts'
 import { visle } from '../build/index.ts'
 import { getServerEnvironment } from './index.ts'
 import { collectDevEntryCssIds } from './style.ts'
@@ -41,8 +42,9 @@ describe('collectDevEntryCssIds', () => {
     server = await createServer({
       configFile: false,
       root,
+      cacheDir: '.vite',
       base: options.base ?? '/',
-      plugins: [visle()],
+      plugins: [visle(compilerOptions())],
       resolve: options.resolve,
       appType: 'custom',
       server: {
@@ -57,7 +59,9 @@ describe('collectDevEntryCssIds', () => {
 
   async function collect(componentPath: string): Promise<string[]> {
     const activeServer = server!
-    return collectDevEntryCssIds(activeServer, getServerEnvironment(activeServer), componentPath)
+    return (
+      await collectDevEntryCssIds(activeServer, getServerEnvironment(activeServer), componentPath)
+    ).map(normalizeStyleUrl)
   }
 
   test('returns an empty array when the entry has no styles', async () => {
@@ -72,8 +76,9 @@ describe('collectDevEntryCssIds', () => {
       path.join(root, 'src/pages/foo.vue'),
       '<template><div /></template><style scoped>h1 { color: red; }</style><style module>h2 { color: blue; }</style>',
     )
-    await createTestServer()
+    const activeServer = await createTestServer()
 
+    await getServerEnvironment(activeServer).runner.import(path.join(root, 'src/pages/foo.vue'))
     const result = await collect('foo')
 
     expect(result).toEqual([
@@ -92,8 +97,11 @@ describe('collectDevEntryCssIds', () => {
       path.join(root, 'src/pages/foo.vue'),
       '<template><div /></template><style src="../styles/local.css"></style><style src="@/alias.css"></style>',
     )
-    await createTestServer({ resolve: { alias: { '@': path.join(root, 'src/styles') } } })
+    const activeServer = await createTestServer({
+      resolve: { alias: { '@': path.join(root, 'src/styles') } },
+    })
 
+    await getServerEnvironment(activeServer).runner.import(path.join(root, 'src/pages/foo.vue'))
     await expect(collect('foo')).resolves.toEqual([
       '/src/styles/local.css?vue&type=style&index=0&src=true&lang.css',
       '/src/styles/alias.css?vue&type=style&index=1&src=true&lang.css',
@@ -107,9 +115,9 @@ describe('collectDevEntryCssIds', () => {
     )
     await createTestServer()
 
-    await expect(collect('foo')).resolves.toEqual([
-      '/unknown-package/style.css?vue&type=style&index=0&src=true&lang.css',
-    ])
+    await expect(collect('foo')).resolves.toEqual(
+      useVize ? [] : ['/unknown-package/style.css?vue&type=style&index=0&src=true&lang.css'],
+    )
   })
 
   test('collects Vue and standalone CSS transitively from the server graph', async () => {
@@ -129,6 +137,30 @@ describe('collectDevEntryCssIds', () => {
       '/src/pages/child.vue?vue&type=style&index=0&lang.css',
       '/src/pages/shared.css',
     ])
+  })
+
+  test('links each CSS root once and watches nested imports without linking them', async () => {
+    fs.writeFileSync(path.join(root, 'src/pages/leaf.css'), 'h1 { color: red }')
+    fs.writeFileSync(path.join(root, 'src/pages/theme.css'), '@import "./leaf.css" print;')
+    fs.writeFileSync(path.join(root, 'src/pages/child.js'), 'import "./theme.css"')
+    fs.writeFileSync(
+      path.join(root, 'src/pages/parent.vue'),
+      '<script setup>import "./theme.css"; import "./child.js"</script><template><h1 /></template>',
+    )
+
+    const activeServer = await createTestServer()
+    const environment = getServerEnvironment(activeServer)
+    await environment.runner.import(path.join(root, 'src/pages/parent.vue'))
+
+    const watched: string[] = []
+    const urls = await collectDevEntryCssIds(activeServer, environment, 'parent', {
+      onModule(module) {
+        if (module.file) watched.push(path.basename(module.file))
+      },
+    })
+
+    expect(urls).toEqual(['/src/pages/theme.css'])
+    expect(watched).toContain('leaf.css')
   })
 
   test('preserves graph discovery order', async () => {
@@ -170,21 +202,21 @@ describe('collectDevEntryCssIds', () => {
     const activeServer = await createTestServer()
     await getServerEnvironment(activeServer).runner.import(path.join(root, 'src/pages/parent.vue'))
 
-    await expect(collect('parent')).resolves.toEqual([
-      '/src/pages/shared.css?vue&type=style&index=0&src=true&lang.css',
-    ])
+    // Vize embeds the owning SFC in each external style URL.
+    const shared = '/src/pages/shared.css?vue&type=style&index=0&src=true&lang.css'
+    await expect(collect('parent')).resolves.toEqual(useVize ? [shared, shared] : [shared])
   })
 
-  test('falls back to parsing an entry before it reaches the module graph', async () => {
+  test('only predicts built-in compiler URLs before an entry reaches the graph', async () => {
     fs.writeFileSync(
       path.join(root, 'src/pages/foo.vue'),
       '<template><div /></template><style>h1 { color: red; }</style>',
     )
     await createTestServer()
 
-    await expect(collect('foo')).resolves.toEqual([
-      '/src/pages/foo.vue?vue&type=style&index=0&lang.css',
-    ])
+    await expect(collect('foo')).resolves.toEqual(
+      useVize ? [] : ['/src/pages/foo.vue?vue&type=style&index=0&lang.css'],
+    )
   })
 
   test('returns CSS IDs without applying base paths or server origins', async () => {
@@ -192,11 +224,12 @@ describe('collectDevEntryCssIds', () => {
       path.join(root, 'src/pages/foo.vue'),
       '<template><div /></template><style>h1 { color: red; }</style>',
     )
-    await createTestServer({
+    const activeServer = await createTestServer({
       base: '/prefix/',
       serverOrigin: 'http://localhost:3000',
     })
 
+    await getServerEnvironment(activeServer).runner.import(path.join(root, 'src/pages/foo.vue'))
     await expect(collect('foo')).resolves.toEqual([
       '/src/pages/foo.vue?vue&type=style&index=0&lang.css',
     ])

@@ -34,6 +34,17 @@ export default defineConfig({
   },
   test: {
     snapshotSerializers: ['./test/html-serializer.ts'],
+    projects: [
+      { extends: true, test: { name: 'plugin-vue' } },
+      {
+        extends: true,
+        test: {
+          name: 'vize',
+          include: ['test/*.test.ts', 'src/dev/*.test.ts'],
+          env: { VISLE_TEST_VIZE: '1' },
+        },
+      },
+    ],
     silent: 'passed-only',
   },
 })

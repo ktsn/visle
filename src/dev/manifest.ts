@@ -9,12 +9,10 @@ import { collectDevEntryCssIds } from './style.js'
  * Creates a dev-mode RuntimeManifest that resolves source and virtual asset URLs.
  */
 export function createDevManifest(devServer: ViteDevServer): RuntimeManifest {
-  const { base } = devServer.config
-  const origin = devServer.config.server.origin?.replace(/\/$/, '') ?? ''
-  const basePath = basePathForDev(base)
+  const base = devAssetBase(devServer)
 
   function applyServeBase(filePath: string): string {
-    return `${origin}${basePath}${filePath}`
+    return `${base}${filePath}`
   }
 
   return {
@@ -41,7 +39,12 @@ export function createDevManifest(devServer: ViteDevServer): RuntimeManifest {
   }
 }
 
-function basePathForDev(base: string): string {
+/**
+ * Asset prefix for both dev loaders, without a trailing slash.
+ */
+export function devAssetBase(devServer: ViteDevServer): string {
+  const { base, server } = devServer.config
+  const origin = server.origin?.replace(/\/$/, '') ?? ''
   const baseUrl = new URL(base, 'https://example.com')
-  return baseUrl.pathname.replace(/\/$/, '')
+  return origin + baseUrl.pathname.replace(/\/$/, '')
 }

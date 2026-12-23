@@ -1,5 +1,6 @@
 import type { DevEnvironment, Environment, Plugin, ViteDevServer } from 'vite'
 
+import { devAssetBase } from '../../dev/manifest.js'
 import { collectDevEntryCssIds } from '../../dev/style.js'
 import type { ResolvedVisleConfig } from '../../shared/config.js'
 import { islandsBootstrapPath } from '../../shared/entry.js'
@@ -76,7 +77,7 @@ export function virtualFilePlugins(
         return generateVirtualDevManifestCode(
           {
             root: asAbs(this.environment.config.root),
-            base: this.environment.config.base,
+            base: devAssetBase(this.server),
             entryDir: config.entryDir,
             entryExt: config.entryExt,
           },
