@@ -163,6 +163,31 @@ describe('collectDevEntryCssIds', () => {
     expect(watched).toContain('leaf.css')
   })
 
+  test('watches CSS imported as values without applying it to the page', async () => {
+    fs.writeFileSync(path.join(root, 'src/pages/theme.css'), 'body { display: none }')
+    fs.writeFileSync(
+      path.join(root, 'src/pages/parent.vue'),
+      `<script setup>
+import inline from './theme.css?inline&v=1.2'
+import raw from './theme.css?raw'
+import url from './theme.css?url'
+</script>
+<template><pre>{{ inline }} {{ raw }} {{ url }}</pre></template>`,
+    )
+
+    const activeServer = await createTestServer()
+    const environment = getServerEnvironment(activeServer)
+    await environment.runner.import(path.join(root, 'src/pages/parent.vue'))
+
+    const watched: string[] = []
+    const urls = await collectDevEntryCssIds(activeServer, environment, 'parent', {
+      onModule: (module) => watched.push(module.url),
+    })
+
+    expect(urls).toEqual([])
+    expect(watched).toContain('/src/pages/theme.css?inline&v=1.2')
+  })
+
   test('preserves graph discovery order', async () => {
     fs.writeFileSync(
       path.join(root, 'src/pages/child-a.vue'),

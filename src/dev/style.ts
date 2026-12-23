@@ -103,7 +103,10 @@ export async function collectDevEntryCssIds(
 
     if (isCSS(module.url)) {
       // Vite already expands @import (including media conditions) in this sheet.
-      urls.add(module.url)
+      // Value imports expose CSS text or a URL without applying it to the page.
+      if (!/[?&](?:inline|raw|url)(?:[=&]|$)/.test(module.url)) {
+        urls.add(module.url)
+      }
       return
     }
 
