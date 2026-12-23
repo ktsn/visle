@@ -112,50 +112,53 @@ export function serverTransformPlugin(entryExt: string[]): Plugin {
       return null
     },
 
-    async transform(code, id) {
-      const { fileName, query } = parseId(id)
+    transform: {
+      order: 'pre',
+      async handler(code, id) {
+        const { fileName, query } = parseId(id)
 
-      if (!hasEntryExt(fileName, entryExt)) {
-        return null
-      }
-
-      // Skip sub-requests (e.g., ?vue&type=style) — only process plain SFC files
-      if (query.vue) {
-        return null
-      }
-
-      const islands = extractIslandComponents(id, code, async (source, importer) => {
-        // Note: skipSelf only works when this.resolve is called from resolveId.
-        // From transform, our resolveId still runs and wraps the result with a
-        // virtual module prefix, so we need to unwrap it.
-        return (await this.resolve(source, importer))?.id ?? null
-      })
-
-      for (const { tag, importInfo, resolvedPath } of await islands) {
-        if (!importInfo) {
-          this.warn(
-            `v-client:load on "${tag}" is not supported. ` +
-              'Only statically imported Vue components are supported.',
-          )
-          continue
+        if (!hasEntryExt(fileName, entryExt)) {
+          return null
         }
 
-        if (!resolvedPath) {
-          this.warn(
-            `Could not resolve import "${importInfo.source}" for v-client:load component "${tag}" in ${fileName}`,
-          )
-          continue
+        // Skip sub-requests (e.g., ?vue&type=style) — only process plain SFC files
+        if (query.vue) {
+          return null
         }
 
-        // Record import name so resolveId can include it in the names query
-        registerComponentName({
-          importerPath: fileName,
-          sourcePath: resolvedPath,
-          importedName: importInfo.importedName,
+        const islands = extractIslandComponents(id, code, async (source, importer) => {
+          // Note: skipSelf only works when this.resolve is called from resolveId.
+          // From transform, our resolveId still runs and wraps the result with a
+          // virtual module prefix, so we need to unwrap it.
+          return (await this.resolve(source, importer))?.id ?? null
         })
-      }
 
-      return null
+        for (const { tag, importInfo, resolvedPath } of await islands) {
+          if (!importInfo) {
+            this.warn(
+              `v-client:load on "${tag}" is not supported. ` +
+                'Only statically imported Vue components are supported.',
+            )
+            continue
+          }
+
+          if (!resolvedPath) {
+            this.warn(
+              `Could not resolve import "${importInfo.source}" for v-client:load component "${tag}" in ${fileName}`,
+            )
+            continue
+          }
+
+          // Record import name so resolveId can include it in the names query
+          registerComponentName({
+            importerPath: fileName,
+            sourcePath: resolvedPath,
+            importedName: importInfo.importedName,
+          })
+        }
+
+        return null
+      },
     },
   }
 }

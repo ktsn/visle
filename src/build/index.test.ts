@@ -189,48 +189,54 @@ describe('external Vue compiler', () => {
     expect(() => visle({ vue: {}, vuePlugin: { name: 'external' } })).toThrow(/vue and vuePlugin/)
   })
 
-  test('passes the rewritten SFC and original expression positions to a single pre plugin', async () => {
-    const code = `<template><div><Card v-client:media = 'wide &amp;&amp; query' /></div></template>`
-    const id = '/virtual.vue'
-    let transformed = ''
-    let originalColumn: number | undefined
+  test.for([undefined, 'pre'] as const)(
+    'rewrites the SFC and preserves expression positions with compiler transform order %s',
+    async (order) => {
+      const code = `<template><div><Card v-client:media = 'wide &amp;&amp; query' /></div></template>`
+      const id = '/virtual.vue'
+      let transformed = ''
+      let originalColumn: number | undefined
 
-    const server = await createServer({
-      configFile: false,
-      plugins: visle({
-        dts: null,
-        vuePlugin: {
-          name: 'external',
-          enforce: 'pre',
-          resolveId(source) {
-            return source === id ? id : null
-          },
-          load(source) {
-            return source === id ? code : null
-          },
-          transform(source, file) {
-            if (file !== id) return null
+      const server = await createServer({
+        configFile: false,
+        plugins: visle({
+          dts: null,
+          vuePlugin: {
+            name: 'external',
+            enforce: 'pre',
+            resolveId(source) {
+              return source === id ? id : null
+            },
+            load(source) {
+              return source === id ? code : null
+            },
+            transform: {
+              order,
+              handler(source, file) {
+                if (file !== id) return null
 
-            transformed = source
-            const map = new SourceMap({ sourceRoot: '', ...this.getCombinedSourcemap() })
-            const entry = map.findEntry(0, source.indexOf('query'))
-            if ('originalColumn' in entry) originalColumn = entry.originalColumn
-            return 'export default {}'
+                transformed = source
+                const map = new SourceMap({ sourceRoot: '', ...this.getCombinedSourcemap() })
+                const entry = map.findEntry(0, source.indexOf('query'))
+                if ('originalColumn' in entry) originalColumn = entry.originalColumn
+                return 'export default {}'
+              },
+            },
           },
-        },
-      }),
-      server: { middlewareMode: true },
-      optimizeDeps: { noDiscovery: true },
-    })
+        }),
+        server: { middlewareMode: true },
+        optimizeDeps: { noDiscovery: true },
+      })
 
-    try {
-      await server.environments.client.transformRequest(id)
-      expect(transformed).toBe(
-        code.replace('v-client:media', '__visle_strategy__="media" :__visle_options__'),
-      )
-      expect(originalColumn).toBe(code.indexOf('query'))
-    } finally {
-      await server.close()
-    }
-  })
+      try {
+        await server.environments.client.transformRequest(id)
+        expect(transformed).toBe(
+          code.replace('v-client:media', '__visle_strategy__="media" :__visle_options__'),
+        )
+        expect(originalColumn).toBe(code.indexOf('query'))
+      } finally {
+        await server.close()
+      }
+    },
+  )
 })
