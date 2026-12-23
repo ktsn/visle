@@ -30,11 +30,7 @@ export interface VisleConfig {
   vuePlugin?: Plugin | Plugin[]
 }
 
-/**
- * Resolved configuration with defaults for the built-in compiler
- */
-export type ResolvedVisleConfig = Required<Omit<VisleConfig, 'vuePlugin'>> &
-  Pick<VisleConfig, 'vuePlugin'>
+export type ResolvedVisleConfig = Required<Omit<VisleConfig, 'vue' | 'vuePlugin'>>
 
 export const defaultConfig: ResolvedVisleConfig = {
   entryDir: 'src/pages',
@@ -43,7 +39,6 @@ export const defaultConfig: ResolvedVisleConfig = {
   serverOutDir: 'dist/server',
   dts: 'src/visle-generated.d.ts',
   serverBuild: 'components',
-  vue: {},
 }
 
 const visleConfigKey = '__visle'

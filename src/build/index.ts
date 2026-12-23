@@ -47,19 +47,7 @@ export function visle(config: VisleConfig = {}): Plugin[] {
   const { plugin: entryTypes, generate: generateEntryTypes } = entryTypesPlugin(resolvedConfig)
   const serverTransform = serverTransformPlugin(resolvedConfig.entryExt)
   const virtualFile = virtualFilePlugins(resolvedConfig, getBuildManifest)
-  const compilerOptions = config.vue?.template?.compilerOptions
-  const compiler =
-    config.vuePlugin ??
-    vue({
-      ...config.vue,
-      template: {
-        ...config.vue?.template,
-        compilerOptions: {
-          ...compilerOptions,
-          isCustomElement: (tag) => tag === 'vue-island' || compilerOptions?.isCustomElement?.(tag),
-        },
-      },
-    })
+  const compiler = config.vuePlugin ?? vue(config.vue)
 
   /**
    * Setting island component paths to the client environment input.

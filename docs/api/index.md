@@ -200,7 +200,7 @@ interface VisleConfig {
 
 ### Using another Vue compiler
 
-By default Visle configures `@vitejs/plugin-vue` and accepts its options through `vue`.
+Visle passes `vue` options directly to the default `@vitejs/plugin-vue` compiler.
 To replace it, install the compiler plugin in your project and pass its result to
 `vuePlugin`. Setting both options throws an error. Register the compiler only once.
 
@@ -217,8 +217,8 @@ export default defineConfig({
 Visle uses Vue's SFC parser to discover statically imported islands. The same
 transform rewrites `v-client` (load), `v-client:load`, `v-client:visible`, `v-client:idle`
 and `v-client:media` before either compiler runs. It preserves the original option
-expressions and their source mappings. The built-in compiler recognizes `vue-island`
-alongside your custom elements and uses its own component ID generation by default.
+expressions and their source mappings. Visle generates the `<vue-island>` wrapper
+during server rendering. Use `v-client` on imported components in your templates.
 
 Use a normal transform hook, optionally with `enforce: 'pre'`.
 A hook with its own `order: 'pre'` can run before island discovery and is unsupported.

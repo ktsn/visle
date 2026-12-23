@@ -52,7 +52,7 @@ describe('built-in Vue compiler', () => {
     tempFiles.length = 0
   })
 
-  test('additional custom element', async () => {
+  test('respects the user’s custom element predicate', async () => {
     await createTestServer({
       vue: {
         template: {
@@ -65,14 +65,12 @@ describe('built-in Vue compiler', () => {
 
     const filePath = await writeTempVue(
       'custom-element',
-      `<template><div><my-element /><vue-island /></div></template>`,
+      `<template><div><my-element /><other-element /></div></template>`,
     )
     const code = await transform(filePath)
 
-    // my-element should be treated as native (no resolveComponent call)
     expect(code).not.toContain('resolveComponent("my-element")')
-    // vue-island should also be treated as native (Visle built-in)
-    expect(code).not.toContain('resolveComponent("vue-island")')
+    expect(code).toContain('resolveComponent("other-element")')
   })
 
   test('additional directiveTransform', async () => {
