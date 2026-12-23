@@ -108,15 +108,25 @@ describe('collectDevEntryCssIds', () => {
     ])
   })
 
-  test('falls back to an unresolved non-relative style source', async () => {
+  test('preserves compiler handling of unresolved style sources', async () => {
     fs.writeFileSync(
       path.join(root, 'src/pages/foo.vue'),
       '<template><div /></template><style src="unknown-package/style.css"></style>',
     )
     await createTestServer()
 
-    await expect(collect('foo')).resolves.toEqual(
-      useVize ? [] : ['/unknown-package/style.css?vue&type=style&index=0&src=true&lang.css'],
+    // Vize resolves external blocks during compilation. Plugin-vue defers loading.
+    const missing = expect.objectContaining({
+      message: expect.stringContaining('unknown-package/style.css'),
+    })
+    const [result] = await Promise.allSettled([collect('foo')])
+    expect(result).toEqual(
+      useVize
+        ? { status: 'rejected', reason: missing }
+        : {
+            status: 'fulfilled',
+            value: ['/unknown-package/style.css?vue&type=style&index=0&src=true&lang.css'],
+          },
     )
   })
 
@@ -232,16 +242,16 @@ import url from './theme.css?url'
     await expect(collect('parent')).resolves.toEqual(useVize ? [shared, shared] : [shared])
   })
 
-  test('only predicts built-in compiler URLs before an entry reaches the graph', async () => {
+  test('collects the compiler’s style URLs before rendering an entry', async () => {
     fs.writeFileSync(
       path.join(root, 'src/pages/foo.vue'),
       '<template><div /></template><style>h1 { color: red; }</style>',
     )
     await createTestServer()
 
-    await expect(collect('foo')).resolves.toEqual(
-      useVize ? [] : ['/src/pages/foo.vue?vue&type=style&index=0&lang.css'],
-    )
+    await expect(collect('foo')).resolves.toEqual([
+      '/src/pages/foo.vue?vue&type=style&index=0&lang.css',
+    ])
   })
 
   test('returns CSS IDs without applying base paths or server origins', async () => {

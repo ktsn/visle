@@ -1,13 +1,11 @@
-import fs from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 
 import type { DevEnvironment, EnvironmentModuleNode, ViteDevServer } from 'vite'
-import { parse, type SFCBlock } from 'vue/compiler-sfc'
 
 import { hasEntryExt } from '../build/paths.js'
-import { generateComponentId } from '../shared/component-id.js'
 import { getVisleConfig } from '../shared/config.js'
 import { isCSS } from '../shared/module-id.js'
-import { asAbs, asRel, dirname, join, relative, resolve } from '../shared/path.js'
+import { asAbs, relative, resolve } from '../shared/path.js'
 
 interface CollectDevEntryCssIdsOptions {
   onModule?: (module: EnvironmentModuleNode) => void
@@ -24,64 +22,22 @@ export async function collectDevEntryCssIds(
   options: CollectDevEntryCssIdsOptions = {},
 ): Promise<string[]> {
   const root = asAbs(devServer.config.root)
-  const { entryDir, entryExt, vuePlugin } = getVisleConfig(devServer.config)
+  const { entryDir, entryExt } = getVisleConfig(devServer.config)
 
-  async function getComponentCssIds(componentRelativePath: string): Promise<string[]> {
-    const absPath = resolve(root, componentRelativePath)
-
-    if (!hasEntryExt(absPath, entryExt)) {
-      return []
-    }
-
-    const code = await fs.readFile(absPath, 'utf-8')
-    const descriptor = parse(code).descriptor
-    const componentId = generateComponentId(componentRelativePath, code, false)
-
-    return Promise.all(
-      descriptor.styles.map(async (style, index) => {
-        const attrsQuery = attrsToQuery(style.attrs, 'css')
-        const srcQuery = style.src ? (style.scoped ? `&src=${componentId}` : '&src=true') : ''
-        const scopedQuery = style.scoped ? `&scoped=${componentId}` : ''
-        const query = `?vue&type=style&index=${index}${srcQuery}${scopedQuery}`
-
-        let stylePath: string
-        if (!style.src) {
-          stylePath = `/${componentRelativePath}`
-        } else if (style.src.startsWith('.')) {
-          const componentDir = dirname(asRel(componentRelativePath))
-          stylePath = '/' + join(componentDir, style.src)
-        } else {
-          const result = await serverEnvironment.pluginContainer.resolveId(style.src, absPath)
-          const resolved = result?.id
-          stylePath = resolved ? '/' + relative(root, asAbs(resolved)) : '/' + style.src
-        }
-
-        let styleId = `${stylePath}${query}${attrsQuery}`
-        if (style.module) {
-          // Inject `.module` before the language suffix so Vite handles CSS modules.
-          styleId = styleId.replace(/\.(\w+)$/, '.module.$1')
-        }
-
-        return styleId
-      }),
-    )
-  }
-
-  let entryModule: EnvironmentModuleNode | undefined
-  for (const extension of entryExt) {
-    const candidate = `${entryDir}/${componentPath}${extension}`
-    const candidateAbsolutePath = resolve(root, candidate)
-    const module = serverEnvironment.moduleGraph.getModuleById(candidateAbsolutePath)
-    if (module) {
-      entryModule = module
-      break
-    }
-  }
+  const graph = serverEnvironment.moduleGraph
+  const entries = entryExt.map((ext) => resolve(root, `${entryDir}/${componentPath}${ext}`))
+  let entryModule = entries
+    .map((id) => graph.getModuleById(id))
+    .find((module) => module?.transformResult)
 
   if (!entryModule) {
-    // Callers can request the manifest before rendering the entry.
-    if (vuePlugin) return []
-    return getComponentCssIds(`${entryDir}/${componentPath}${entryExt[0]}`)
+    // Early manifest requests need the compiler's actual style IDs too.
+    const entry = entries.find(existsSync)
+    if (!entry) return []
+
+    await serverEnvironment.transformRequest('/' + relative(root, entry))
+    entryModule = graph.getModuleById(entry)
+    if (!entryModule) return []
   }
 
   const urls = new Set<string>()
@@ -105,7 +61,7 @@ export async function collectDevEntryCssIds(
       // Vite already expands @import (including media conditions) in this sheet.
       // Value imports expose CSS text or a URL without applying it to the page.
       if (!/[?&](?:inline|raw|url)(?:[=&]|$)/.test(module.url)) {
-        urls.add(module.url)
+        urls.add(module.url.startsWith('/') ? module.url : '/' + module.url)
       }
       return
     }
@@ -124,42 +80,4 @@ export async function collectDevEntryCssIds(
   walk(entryModule)
 
   return [...urls]
-}
-
-const ignoredStyleAttributes = new Set([
-  'id',
-  'index',
-  'src',
-  'type',
-  'lang',
-  'module',
-  'scoped',
-  'generic',
-])
-
-/** Borrowed from @vitejs/plugin-vue. */
-function attrsToQuery(
-  attrs: SFCBlock['attrs'],
-  langFallback?: string,
-  forceLangFallback = false,
-): string {
-  let query = ''
-
-  for (const name in attrs) {
-    const value = attrs[name]
-    if (!ignoredStyleAttributes.has(name)) {
-      query += `&${encodeURIComponent(name)}${value ? `=${encodeURIComponent(value)}` : ''}`
-    }
-  }
-
-  if (langFallback || attrs.lang) {
-    query +=
-      'lang' in attrs
-        ? forceLangFallback
-          ? `&lang.${langFallback}`
-          : `&lang.${attrs.lang}`
-        : `&lang.${langFallback}`
-  }
-
-  return query
 }

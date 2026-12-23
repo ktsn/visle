@@ -210,12 +210,13 @@ export function findVClientElements(children: TemplateChildNode[]): ElementNode[
 
 export function isClientDirective(
   prop: ElementNode['props'][number],
-): prop is DirectiveNode & { arg: SimpleExpressionNode } {
+): prop is DirectiveNode & { arg?: SimpleExpressionNode } {
   return (
     prop.type === NodeTypes.DIRECTIVE &&
     prop.name === 'client' &&
-    prop.arg?.type === NodeTypes.SIMPLE_EXPRESSION &&
-    prop.arg.isStatic &&
-    ['load', 'visible', 'idle', 'media'].includes(prop.arg.content)
+    (!prop.arg ||
+      (prop.arg.type === NodeTypes.SIMPLE_EXPRESSION &&
+        prop.arg.isStatic &&
+        ['load', 'visible', 'idle', 'media'].includes(prop.arg.content)))
   )
 }

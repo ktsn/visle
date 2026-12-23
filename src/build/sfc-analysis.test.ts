@@ -364,6 +364,12 @@ function parseTemplate(template: string) {
 }
 
 describe('findVClientElements', () => {
+  test('detects the default load strategy without an argument', () => {
+    const children = parseTemplate('<Counter v-client />')
+
+    expect(findVClientElements(children).map((element) => element.tag)).toEqual(['Counter'])
+  })
+
   test('finds element with v-client:load', () => {
     const children = parseTemplate('<Counter v-client:load />')
     const results = findVClientElements(children)

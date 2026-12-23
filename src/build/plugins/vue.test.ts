@@ -6,14 +6,13 @@ import { createObjectProperty, createSimpleExpression } from '@vue/compiler-core
 import { createServer, type ViteDevServer } from 'vite'
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 
-import { defaultConfig, type ResolvedVisleConfig } from '../../shared/config.ts'
+import type { VisleConfig } from '../../shared/config.ts'
 import { visle } from '../index.ts'
-import { wrapVuePlugin } from './vue.ts'
 
 const root = path.resolve(__dirname, '../../..')
 const tempDir = path.resolve(root, 'test/__generated__/server/vue-plugin')
 
-describe('wrapVuePlugin', () => {
+describe('built-in Vue compiler', () => {
   let server: ViteDevServer | undefined
   const tempFiles: string[] = []
 
@@ -21,10 +20,10 @@ describe('wrapVuePlugin', () => {
     await fs.mkdir(tempDir, { recursive: true })
   })
 
-  async function createTestServer(config: ResolvedVisleConfig) {
+  async function createTestServer(config: VisleConfig) {
     server = await createServer({
       configFile: false,
-      plugins: [wrapVuePlugin(config)],
+      plugins: visle({ ...config, dts: null }),
       appType: 'custom',
       server: { middlewareMode: true },
       optimizeDeps: { noDiscovery: true },
@@ -55,7 +54,6 @@ describe('wrapVuePlugin', () => {
 
   test('additional custom element', async () => {
     await createTestServer({
-      ...defaultConfig,
       vue: {
         template: {
           compilerOptions: {
@@ -79,7 +77,6 @@ describe('wrapVuePlugin', () => {
 
   test('additional directiveTransform', async () => {
     await createTestServer({
-      ...defaultConfig,
       vue: {
         template: {
           compilerOptions: {
@@ -114,7 +111,6 @@ describe('wrapVuePlugin', () => {
 
   test('additional compilerOptions', async () => {
     await createTestServer({
-      ...defaultConfig,
       vue: {
         template: {
           compilerOptions: {
@@ -137,9 +133,20 @@ describe('wrapVuePlugin', () => {
     expect(code).not.toContain('greeting')
   })
 
+  test('uses the configured component ID for scoped styles', async () => {
+    await createTestServer({ vue: { features: { componentIdGenerator: () => 'custom-id' } } })
+    const file = await writeTempVue(
+      'scope',
+      '<template><main /></template><style scoped>main{color:red}</style>',
+    )
+
+    const code = await transform(file)
+    expect(code).toContain('data-v-custom-id')
+    expect(code).toContain('scoped=custom-id')
+  })
+
   test('additional feature', async () => {
     await createTestServer({
-      ...defaultConfig,
       vue: {
         features: {
           customElement: /\.vue$/,

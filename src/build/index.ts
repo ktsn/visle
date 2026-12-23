@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
+import vue from '@vitejs/plugin-vue'
 import type { BuildEnvironment, EnvironmentOptions, Plugin } from 'vite'
 
 import { type VisleConfig, defaultConfig, setVisleConfig } from '../shared/config.js'
@@ -16,12 +17,12 @@ import {
 } from './generate.js'
 import { realIslandsBootstrapPath, resolveServerComponentIds } from './paths.js'
 import { devStyleSSRPlugin } from './plugins/dev-style-ssr.js'
+import { createDirectivePlugin } from './plugins/directive.js'
 import { entryTypesPlugin } from './plugins/entry-types.js'
 import { islandComponentsPlugin } from './plugins/island-components.js'
 import { manifestPlugin } from './plugins/manifest.js'
 import { serverTransformPlugin } from './plugins/server-transform.js'
 import { virtualFilePlugins } from './plugins/virtual-file.js'
-import { clientDirectivePlugin, wrapVuePlugin } from './plugins/vue.js'
 
 export type { VisleConfig }
 
@@ -46,9 +47,19 @@ export function visle(config: VisleConfig = {}): Plugin[] {
   const { plugin: entryTypes, generate: generateEntryTypes } = entryTypesPlugin(resolvedConfig)
   const serverTransform = serverTransformPlugin(resolvedConfig.entryExt)
   const virtualFile = virtualFilePlugins(resolvedConfig, getBuildManifest)
-  const vuePlugins = config.vuePlugin
-    ? [clientDirectivePlugin(resolvedConfig.entryExt), ...[config.vuePlugin].flat()]
-    : [wrapVuePlugin(resolvedConfig)]
+  const compilerOptions = config.vue?.template?.compilerOptions
+  const compiler =
+    config.vuePlugin ??
+    vue({
+      ...config.vue,
+      template: {
+        ...config.vue?.template,
+        compilerOptions: {
+          ...compilerOptions,
+          isCustomElement: (tag) => tag === 'vue-island' || compilerOptions?.isCustomElement?.(tag),
+        },
+      },
+    })
 
   /**
    * Setting island component paths to the client environment input.
@@ -195,7 +206,8 @@ export function visle(config: VisleConfig = {}): Plugin[] {
     ...virtualFile,
     manifest,
     entryTypes,
-    ...vuePlugins,
+    createDirectivePlugin(resolvedConfig.entryExt),
+    ...(Array.isArray(compiler) ? compiler : [compiler]),
     devStyleSSRPlugin(),
   ]
 }
