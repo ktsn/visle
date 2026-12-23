@@ -109,6 +109,19 @@ describe('built-in Vue compiler', () => {
     expect(code).toContain('__visle_strategy__')
   })
 
+  test('transforms queried SFCs but leaves raw source intact', async () => {
+    await createTestServer({})
+    const file = await writeTempVue('variant', '<template><Card v-client:load /></template>')
+
+    const variant = await transform(file + '?variant=a')
+    expect(variant).toContain('__visle_strategy__')
+    expect(variant).not.toContain('resolveDirective("client")')
+
+    const raw = await transform(file + '?raw')
+    expect(raw).toContain('v-client:load')
+    expect(raw).not.toContain('__visle_strategy__')
+  })
+
   test('additional compilerOptions', async () => {
     await createTestServer({
       vue: {

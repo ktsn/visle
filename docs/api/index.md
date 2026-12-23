@@ -230,7 +230,8 @@ When using Vize with non-`.vue` entries such as Markdown, make sure
 
 In development Visle links styles from the rendered entry's SSR module graph.
 The compiler must expose the same style URLs to SSR and the browser. On an early CSS
-lookup the components loader transforms the requested SSR entry to discover its styles.
+lookup the components loader transforms the requested SSR entry. Styles in dependencies
+may be missing until the entry has loaded. Request CSS after rendering for the full list.
 The integrated dev loader imports the requested SSR entry on an early CSS lookup. Vite handles styles
 inside deferred imports when the import runs and expands CSS `@import` rules in their
 parent sheet. With Vize 0.919.0 we observed that selectors imported via `@import`

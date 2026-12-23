@@ -2,7 +2,7 @@ import MagicString from 'magic-string'
 import type { Plugin } from 'vite'
 import { parse } from 'vue/compiler-sfc'
 
-import { hasEntryExt } from '../paths.js'
+import { hasEntryExt, parseId } from '../paths.js'
 import { findVClientElements, isClientDirective } from '../sfc-analysis.js'
 
 /** Runs after island discovery and before the Vue compiler's pre hooks. */
@@ -12,11 +12,13 @@ export function createDirectivePlugin(entryExt: string[]): Plugin {
     enforce: 'pre',
 
     transform(code, id) {
+      if (!code.includes('v-client') || id.startsWith('\0')) return null
+
+      const { fileName, query } = parseId(id)
       if (
-        id.startsWith('\0') ||
-        id.includes('?') ||
-        !hasEntryExt(id, entryExt) ||
-        !code.includes('v-client')
+        !hasEntryExt(fileName, entryExt) ||
+        query.vue ||
+        /[?&](?:raw|url|worker|sharedworker)(?:[=&]|$)/.test(id)
       ) {
         return null
       }
