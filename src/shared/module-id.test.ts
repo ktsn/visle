@@ -12,6 +12,7 @@ describe('isCSS', () => {
 
   it('matches with query string', () => {
     expect(isCSS('/foo/bar.css?used')).toBe(true)
+    expect(isCSS('/foo/bar.css?v=1.2')).toBe(true)
   })
 
   it('does not match non-CSS extension', () => {
@@ -26,6 +27,7 @@ describe('isCSS', () => {
 
   it('matches Vue style block module id with lang query', () => {
     expect(isCSS('/foo/bar.vue?vue&type=style&index=0&lang.css')).toBe(true)
+    expect(isCSS('/foo/bar.vue?vue&type=style&index=0&lang.sss')).toBe(true)
     expect(isCSS('/foo/bar.vue?vue&type=style&index=0&scoped=abc123&lang.scss')).toBe(true)
   })
 
