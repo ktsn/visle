@@ -1,5 +1,10 @@
 import type { ObjectExpression } from '@babel/types'
-import type { ElementNode, TemplateChildNode } from '@vue/compiler-core'
+import type {
+  DirectiveNode,
+  ElementNode,
+  TemplateChildNode,
+  SimpleExpressionNode,
+} from '@vue/compiler-core'
 import { NodeTypes } from '@vue/compiler-core'
 import { parse, compileScript, type SFCDescriptor } from 'vue/compiler-sfc'
 
@@ -191,18 +196,7 @@ export function findVClientElements(children: TemplateChildNode[]): ElementNode[
       continue
     }
 
-    const hasVClient = child.props.some(
-      (prop) =>
-        prop.type === NodeTypes.DIRECTIVE &&
-        prop.name === 'client' &&
-        prop.arg?.type === NodeTypes.SIMPLE_EXPRESSION &&
-        (prop.arg.content === 'load' ||
-          prop.arg.content === 'visible' ||
-          prop.arg.content === 'idle' ||
-          prop.arg.content === 'media'),
-    )
-
-    if (hasVClient) {
+    if (child.props.some(isClientDirective)) {
       results.push(child)
     }
 
@@ -212,4 +206,17 @@ export function findVClientElements(children: TemplateChildNode[]): ElementNode[
   }
 
   return results
+}
+
+export function isClientDirective(
+  prop: ElementNode['props'][number],
+): prop is DirectiveNode & { arg?: SimpleExpressionNode } {
+  return (
+    prop.type === NodeTypes.DIRECTIVE &&
+    prop.name === 'client' &&
+    (!prop.arg ||
+      (prop.arg.type === NodeTypes.SIMPLE_EXPRESSION &&
+        prop.arg.isStatic &&
+        ['load', 'visible', 'idle', 'media'].includes(prop.arg.content)))
+  )
 }

@@ -1,4 +1,5 @@
 import type { Options } from '@vitejs/plugin-vue'
+import type { Plugin } from 'vite'
 
 /**
  * Configuration for Visle plugin
@@ -20,12 +21,16 @@ export interface VisleConfig {
 
   /** @vitejs/plugin-vue options */
   vue?: Options
+
+  /**
+   * Replaces @vitejs/plugin-vue. Must compile the transformed SFC source in
+   * every environment and expose matching SSR and client style URLs.
+   * Mutually exclusive with `vue`.
+   */
+  vuePlugin?: Plugin | Plugin[]
 }
 
-/**
- * Resolved configuration with all values guaranteed
- */
-export type ResolvedVisleConfig = Required<VisleConfig>
+export type ResolvedVisleConfig = Required<Omit<VisleConfig, 'vue' | 'vuePlugin'>>
 
 export const defaultConfig: ResolvedVisleConfig = {
   entryDir: 'src/pages',
@@ -34,7 +39,6 @@ export const defaultConfig: ResolvedVisleConfig = {
   serverOutDir: 'dist/server',
   dts: 'src/visle-generated.d.ts',
   serverBuild: 'components',
-  vue: {},
 }
 
 const visleConfigKey = '__visle'

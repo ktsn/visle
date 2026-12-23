@@ -1,17 +1,18 @@
 import fs from 'node:fs/promises'
+import { SourceMap } from 'node:module'
 import path from 'node:path'
 
 import { createObjectProperty, createSimpleExpression } from '@vue/compiler-core'
 import { createServer, type ViteDevServer } from 'vite'
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 
-import { defaultConfig, type ResolvedVisleConfig } from '../../shared/config.ts'
-import { wrapVuePlugin } from './vue.ts'
+import type { VisleConfig } from '../shared/config.ts'
+import { visle } from './index.ts'
 
-const root = path.resolve(__dirname, '../../..')
+const root = path.resolve(__dirname, '../..')
 const tempDir = path.resolve(root, 'test/__generated__/server/vue-plugin')
 
-describe('wrapVuePlugin', () => {
+describe('built-in Vue compiler', () => {
   let server: ViteDevServer | undefined
   const tempFiles: string[] = []
 
@@ -19,10 +20,10 @@ describe('wrapVuePlugin', () => {
     await fs.mkdir(tempDir, { recursive: true })
   })
 
-  async function createTestServer(config: ResolvedVisleConfig) {
+  async function createTestServer(config: VisleConfig) {
     server = await createServer({
       configFile: false,
-      plugins: [wrapVuePlugin(config)],
+      plugins: visle({ ...config, dts: null }),
       appType: 'custom',
       server: { middlewareMode: true },
       optimizeDeps: { noDiscovery: true },
@@ -51,9 +52,8 @@ describe('wrapVuePlugin', () => {
     tempFiles.length = 0
   })
 
-  test('additional custom element', async () => {
+  test('respects the user’s custom element predicate', async () => {
     await createTestServer({
-      ...defaultConfig,
       vue: {
         template: {
           compilerOptions: {
@@ -65,19 +65,16 @@ describe('wrapVuePlugin', () => {
 
     const filePath = await writeTempVue(
       'custom-element',
-      `<template><div><my-element /><vue-island /></div></template>`,
+      `<template><div><my-element /><other-element /></div></template>`,
     )
     const code = await transform(filePath)
 
-    // my-element should be treated as native (no resolveComponent call)
     expect(code).not.toContain('resolveComponent("my-element")')
-    // vue-island should also be treated as native (Visle built-in)
-    expect(code).not.toContain('resolveComponent("vue-island")')
+    expect(code).toContain('resolveComponent("other-element")')
   })
 
   test('additional directiveTransform', async () => {
     await createTestServer({
-      ...defaultConfig,
       vue: {
         template: {
           compilerOptions: {
@@ -110,9 +107,21 @@ describe('wrapVuePlugin', () => {
     expect(code).toContain('__visle_strategy__')
   })
 
+  test('transforms queried SFCs but leaves raw source intact', async () => {
+    await createTestServer({})
+    const file = await writeTempVue('variant', '<template><Card v-client:load /></template>')
+
+    const variant = await transform(file + '?variant=a')
+    expect(variant).toContain('__visle_strategy__')
+    expect(variant).not.toContain('resolveDirective("client")')
+
+    const raw = await transform(file + '?raw')
+    expect(raw).toContain('v-client:load')
+    expect(raw).not.toContain('__visle_strategy__')
+  })
+
   test('additional compilerOptions', async () => {
     await createTestServer({
-      ...defaultConfig,
       vue: {
         template: {
           compilerOptions: {
@@ -135,9 +144,20 @@ describe('wrapVuePlugin', () => {
     expect(code).not.toContain('greeting')
   })
 
+  test('uses the configured component ID for scoped styles', async () => {
+    await createTestServer({ vue: { features: { componentIdGenerator: () => 'custom-id' } } })
+    const file = await writeTempVue(
+      'scope',
+      '<template><main /></template><style scoped>main{color:red}</style>',
+    )
+
+    const code = await transform(file)
+    expect(code).toContain('data-v-custom-id')
+    expect(code).toContain('scoped=custom-id')
+  })
+
   test('additional feature', async () => {
     await createTestServer({
-      ...defaultConfig,
       vue: {
         features: {
           customElement: /\.vue$/,
@@ -162,4 +182,61 @@ div { color: red; }
     expect(code).toContain("'styles'")
     expect(code).toContain('_style_0')
   })
+})
+
+describe('external Vue compiler', () => {
+  test('rejects conflicting Vue options', () => {
+    expect(() => visle({ vue: {}, vuePlugin: { name: 'external' } })).toThrow(/vue and vuePlugin/)
+  })
+
+  test.for([undefined, 'pre'] as const)(
+    'rewrites the SFC and preserves expression positions with compiler transform order %s',
+    async (order) => {
+      const code = `<template><div><Card v-client:media = 'wide &amp;&amp; query' /></div></template>`
+      const id = '/virtual.vue'
+      let transformed = ''
+      let originalColumn: number | undefined
+
+      const server = await createServer({
+        configFile: false,
+        plugins: visle({
+          dts: null,
+          vuePlugin: {
+            name: 'external',
+            enforce: 'pre',
+            resolveId(source) {
+              return source === id ? id : null
+            },
+            load(source) {
+              return source === id ? code : null
+            },
+            transform: {
+              order,
+              handler(source, file) {
+                if (file !== id) return null
+
+                transformed = source
+                const map = new SourceMap({ sourceRoot: '', ...this.getCombinedSourcemap() })
+                const entry = map.findEntry(0, source.indexOf('query'))
+                if ('originalColumn' in entry) originalColumn = entry.originalColumn
+                return 'export default {}'
+              },
+            },
+          },
+        }),
+        server: { middlewareMode: true },
+        optimizeDeps: { noDiscovery: true },
+      })
+
+      try {
+        await server.environments.client.transformRequest(id)
+        expect(transformed).toBe(
+          code.replace('v-client:media', '__visle_strategy__="media" :__visle_options__'),
+        )
+        expect(originalColumn).toBe(code.indexOf('query'))
+      } finally {
+        await server.close()
+      }
+    },
+  )
 })

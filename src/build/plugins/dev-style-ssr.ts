@@ -6,7 +6,6 @@
 import type { Plugin } from 'vite'
 
 import { isCSS } from '../../shared/module-id.js'
-import { type AbsolutePath, asAbs } from '../../shared/path.js'
 
 /**
  * Development-only plugin that removes server-rendered `<link>` style tags
@@ -14,29 +13,28 @@ import { type AbsolutePath, asAbs } from '../../shared/path.js'
  * preventing duplicate styles during development.
  */
 export function devStyleSSRPlugin(): Plugin {
-  let root: AbsolutePath
-
   return {
     name: 'visle:dev-style-ssr',
     apply: 'serve',
     enforce: 'post',
-
-    configResolved(config) {
-      root = asAbs(config.root)
-    },
 
     transform(code, id) {
       if (!isCSS(id) || !code.includes('import.meta.hot')) {
         return null
       }
 
-      let moduleId = id
-      if (moduleId.startsWith(root)) {
-        moduleId = moduleId.slice(root.length)
-      }
-
-      // When dev `<style>` is injected, remove the `<link>` styles from manifest
-      return `${code}\ndocument.querySelectorAll(\`link[href="${moduleId}"]\`).forEach(i=>i.remove())`
+      // Compare the actual client request with SSR links, including base and origin.
+      return `${code}
+{
+  const styleUrl = new URL(import.meta.url)
+  styleUrl.searchParams.delete('t')
+  for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
+    if (!URL.canParse(link.href)) continue
+    const href = new URL(link.href)
+    href.searchParams.delete('t')
+    if (href.href === styleUrl.href) link.remove()
+  }
+}`
     },
   }
 }

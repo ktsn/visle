@@ -12,6 +12,7 @@ import {
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vite-plus/test'
 
 import { visle } from '../src/build/index.ts'
+import { compilerOptions } from './compiler.ts'
 import { copyFixtures, createTmpDir, normalizeHashes, removeTmpDir } from './utils.ts'
 
 const execFileAsync = promisify(execFile)
@@ -37,9 +38,11 @@ describe('Integrated server build', () => {
 
     const builder = await createBuilder({
       root,
+      cacheDir: '.vite',
       base: '/base/',
       plugins: [
         visle({
+          ...compilerOptions(),
           entryDir: 'pages',
           dts: null,
           serverBuild: 'integrated',
@@ -93,9 +96,11 @@ describe('Integrated development server', () => {
     server = await createServer({
       configFile: false,
       root,
+      cacheDir: '.vite',
       base: '/base/',
       plugins: [
         visle({
+          ...compilerOptions(),
           entryDir: 'pages',
           dts: null,
           serverBuild: 'integrated',
@@ -110,7 +115,7 @@ describe('Integrated development server', () => {
         },
       },
       resolve: { alias: aliases(root) },
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, origin: 'https://dev.example.com' },
       optimizeDeps: { noDiscovery: true },
       logLevel: 'silent',
     })
@@ -124,6 +129,12 @@ describe('Integrated development server', () => {
   test('renders a component with its resolved development assets', async () => {
     // oxlint-disable-next-line no-unsafe-type-assertion
     const environment = server?.environments.ssr as RunnableDevEnvironment
+
+    // An early manifest lookup must not cache an incomplete CSS list for the render.
+    const { createViteLoader } =
+      await environment.runner.import<typeof import('visle/vite')>('visle/vite')
+    const manifest = await createViteLoader().getManifest()
+    await manifest.getEntryCssIds('with-css')
 
     const output: string[] = []
     const consoleLog = vi

@@ -7,6 +7,7 @@ import { describe, test, expect, beforeAll, afterAll } from 'vite-plus/test'
 import { bundleFileName, serverEntryFileName } from '../src/build/generate.ts'
 import { RenderFunction } from '../src/server/render.ts'
 import { manifestFileName } from '../src/shared/manifest.ts'
+import { useVize } from './compiler.ts'
 import {
   createTmpDir,
   removeTmpDir,
@@ -39,7 +40,9 @@ describe('Production Build SSR', () => {
 
     const normalized = files.map(normalizeHashes).toSorted()
 
-    expect(normalized).toMatchSnapshot('client output files')
+    const helper = 'assets/_plugin-vue_export-helper-[hash].js'
+    expect(normalized.filter((file) => file === helper)).toEqual(useVize ? [] : [helper])
+    expect(normalized.filter((file) => file !== helper)).toMatchSnapshot('client output files')
 
     const manifestPath = path.join(root, 'dist/server', manifestFileName)
     const manifestJson = await fs.readFile(manifestPath, 'utf-8')

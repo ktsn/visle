@@ -9,8 +9,9 @@ import { createDevLoader } from '../src/dev/index.ts'
 import { createBundleLoader, type LoaderSource } from '../src/server/bundle-loader.ts'
 import { createRender } from '../src/server/render.ts'
 import { asRel } from '../src/shared/path.ts'
+import { compilerOptions, normalizeStyleUrl, useVize } from './compiler.ts'
 
-const tmpDir = path.resolve('test/__generated__/integration')
+const tmpDir = path.resolve('test/__generated__/integration', useVize ? 'vize' : 'plugin-vue')
 const fixturesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'fixtures')
 const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src')
 
@@ -112,13 +113,14 @@ export function devRender(root: string) {
 
   const loader = createDevLoader({
     root,
+    cacheDir: '.vite',
     plugins: [
       markdownToVuePlugin(),
       visle({
         entryDir: 'pages',
         entryExt,
         dts: 'visle-generated.d.ts',
-        vue: { include: vueInclude },
+        ...compilerOptions(vueInclude),
       }),
     ],
     resolve: {
@@ -146,13 +148,14 @@ export async function prodBuild(
     mergeConfig(
       {
         root,
+        cacheDir: '.vite',
         plugins: [
           markdownToVuePlugin(),
           visle({
             entryDir: 'pages',
             entryExt,
             dts: 'visle-generated.d.ts',
-            vue: { include: vueInclude },
+            ...compilerOptions(vueInclude),
             ...visleConfig,
           }),
         ],
@@ -191,7 +194,7 @@ export async function prodRender(root: string) {
  * - Vue scoped in URL: "scoped=aa4849be" -> "scoped=[scoped]"
  */
 export function normalizeHashes(html: string): string {
-  return html
+  return normalizeStyleUrl(html)
     .replace(/-[A-Za-z0-9_-]{8}\.(js|css|svg)/g, '-[hash].$1')
     .replace(/(_\w+)_[a-z0-9]{5}_\d+/g, '$1_[css-module-hash]')
     .replace(/(data-v-)[a-f0-9]{8}/g, '$1[scoped]')

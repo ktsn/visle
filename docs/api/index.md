@@ -192,7 +192,26 @@ interface VisleConfig {
    * @vitejs/plugin-vue options
    */
   vue?: ViteVuePluginOptions
+
+  /** Replace @vitejs/plugin-vue with a Vite plugin or plugin array. */
+  vuePlugin?: Plugin | Plugin[]
 }
+```
+
+### Using another Vue compiler
+
+Visle passes `vue` options directly to the default `@vitejs/plugin-vue` compiler.
+To replace it, install the compiler plugin in your project and pass its result to
+`vuePlugin`. Setting both options throws an error. Register the compiler only once.
+
+```ts
+import { vize } from '@vizejs/vite-plugin'
+import { visle } from 'visle/build'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [visle({ vuePlugin: vize() })],
+})
 ```
 
 ## Directives

@@ -28,24 +28,27 @@ export function islandComponentsPlugin(entryExt: string[]): IslandComponentsPlug
       islandPaths.clear()
     },
 
-    async transform(code, id) {
-      const { fileName, query } = parseId(id)
+    transform: {
+      order: 'pre',
+      async handler(code, id) {
+        const { fileName, query } = parseId(id)
 
-      if (!hasEntryExt(fileName, entryExt) || query.vue) {
-        return null
-      }
-
-      const islands = await extractIslandComponents(id, code, async (source, importer) => {
-        return (await this.resolve(source, importer))?.id ?? null
-      })
-
-      for (const { resolvedPath } of islands) {
-        if (resolvedPath) {
-          islandPaths.add(resolvedPath)
+        if (!hasEntryExt(fileName, entryExt) || query.vue) {
+          return null
         }
-      }
 
-      return null
+        const islands = await extractIslandComponents(id, code, async (source, importer) => {
+          return (await this.resolve(source, importer))?.id ?? null
+        })
+
+        for (const { resolvedPath } of islands) {
+          if (resolvedPath) {
+            islandPaths.add(resolvedPath)
+          }
+        }
+
+        return null
+      },
     },
   }
 

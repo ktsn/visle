@@ -4,7 +4,7 @@ import Counter from '../components/Counter.vue'
 
 <template>
   <div>
-    <div style="height: 2000px">Spacer</div>
+    <div :style="{ height: '2000px' }">Spacer</div>
     <Counter v-client:visible :count="10" />
   </div>
 </template>

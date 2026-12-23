@@ -14,7 +14,6 @@ exports[`Production Build SSR > Build output files > client output files 1`] = `
   "assets/Outer-[hash].js",
   "assets/StyledCounter-[hash].css",
   "assets/StyledCounter-[hash].js",
-  "assets/_plugin-vue_export-helper-[hash].js",
   "assets/barrel-[hash].js",
   "assets/custom-element-[hash].js",
   "assets/icon-[hash].svg",

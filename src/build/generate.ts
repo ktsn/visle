@@ -89,7 +89,12 @@ export function generateVirtualDevManifestCode(
         config.entryExt,
       )
       const cssModuleId = viteEntryCssPrefix + encodeURIComponent(componentPath)
-      return `    ${JSON.stringify(entryRelativePath)}: () => import(${JSON.stringify(cssModuleId)}).then(({ default: cssIds }) => cssIds)`
+      // The runner caches the virtual CSS module. Populate the SSR graph first
+      // even if the application asks for the manifest before rendering.
+      return `    ${JSON.stringify(entryRelativePath)}: async () => {
+      await import(${JSON.stringify(componentId)})
+      return (await import(${JSON.stringify(cssModuleId)})).default
+    }`
     })
     .join(',\n')
 
