@@ -214,30 +214,6 @@ export default defineConfig({
 })
 ```
 
-Visle uses Vue's SFC parser to discover statically imported islands. The same
-transform rewrites `v-client` (load), `v-client:load`, `v-client:visible`, `v-client:idle`
-and `v-client:media` before either compiler runs. It preserves the original option
-expressions and their source mappings. Visle generates the `<vue-island>` wrapper
-during server rendering. Use `v-client` on imported components in your templates.
-
-Use a normal transform hook, optionally with `enforce: 'pre'`.
-A hook with its own `order: 'pre'` can run before island discovery and is unsupported.
-The plugin must compile the transformed source in dev and in the style,
-client and SSR builds. Configure any additional file extensions on both plugins.
-A compiler that reads the original file from disk can bypass this transform.
-When using Vize with non-`.vue` entries such as Markdown, make sure
-`@vue/server-renderer` is resolvable from the project and matches your Vue version.
-
-In development Visle links styles from the rendered entry's SSR module graph.
-The compiler must expose the same style URLs to SSR and the browser. On an early CSS
-lookup the components loader transforms the requested SSR entry. Styles in dependencies
-may be missing until the entry has loaded. Request CSS after rendering for the full list.
-The integrated dev loader imports the requested SSR entry on an early CSS lookup. Vite handles styles
-inside deferred imports when the import runs and expands CSS `@import` rules in their
-parent sheet. With Vize 0.919.0 we observed that selectors imported via `@import`
-inside `<style scoped>` can remain global in both dev and production. Put rules that
-must be scoped directly in the block or use the default compiler.
-
 ## Directives
 
 ### `v-client:load`
