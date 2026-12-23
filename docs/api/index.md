@@ -216,7 +216,9 @@ export default defineConfig({
 
 Visle still uses Vue's SFC parser to discover statically imported islands. It rewrites
 `v-client:load`, `visible`, `idle` and `media` and their expressions before the replacement
-plugin runs. The plugin must compile that transformed source in dev and in the style,
+plugin runs. Use a normal transform hook, optionally with `enforce: 'pre'`.
+A hook with its own `order: 'pre'` can run before island discovery and is unsupported.
+The plugin must compile the transformed source in dev and in the style,
 client and SSR builds. Configure any additional file extensions on both plugins.
 A compiler that reads the original file from disk can bypass this transform.
 When using Vize with non-`.vue` entries such as Markdown, make sure
@@ -224,7 +226,8 @@ When using Vize with non-`.vue` entries such as Markdown, make sure
 
 In development Visle links styles from the rendered entry's SSR module graph.
 The compiler must expose the same style URLs to SSR and the browser. Before an entry
-is loaded, Visle cannot predict a replacement compiler's URLs. Vite handles styles
+is loaded, the components loader cannot predict a replacement compiler's URLs.
+The integrated dev loader imports the requested SSR entry on an early CSS lookup. Vite handles styles
 inside deferred imports when the import runs and expands CSS `@import` rules in their
 parent sheet. With Vize 0.919.0 we observed that selectors imported via `@import`
 inside `<style scoped>` can remain global in both dev and production. Put rules that

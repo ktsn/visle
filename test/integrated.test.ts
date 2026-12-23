@@ -130,6 +130,12 @@ describe('Integrated development server', () => {
     // oxlint-disable-next-line no-unsafe-type-assertion
     const environment = server?.environments.ssr as RunnableDevEnvironment
 
+    // An early manifest lookup must not cache an incomplete CSS list for the render.
+    const { createViteLoader } =
+      await environment.runner.import<typeof import('visle/vite')>('visle/vite')
+    const manifest = await createViteLoader().getManifest()
+    await manifest.getEntryCssIds('with-css')
+
     const output: string[] = []
     const consoleLog = vi
       .spyOn(console, 'log')
