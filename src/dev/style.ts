@@ -35,9 +35,14 @@ export async function collectDevEntryCssIds(
     const entry = entries.find(existsSync)
     if (!entry) return []
 
-    await serverEnvironment.transformRequest('/' + relative(root, entry))
-    entryModule = graph.getModuleById(entry)
-    if (!entryModule) return []
+    // Vite's resolver accounts for symlinks and resolve.preserveSymlinks.
+    const [url, id] = await graph.resolveUrl('/' + relative(root, entry))
+    entryModule = graph.getModuleById(id)
+    if (!entryModule?.transformResult) {
+      await serverEnvironment.transformRequest(url)
+      entryModule = graph.getModuleById(id)
+      if (!entryModule) return []
+    }
   }
 
   const urls = new Set<string>()

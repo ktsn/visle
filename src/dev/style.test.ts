@@ -254,6 +254,27 @@ import url from './theme.css?url'
     ])
   })
 
+  test('collects styles through a symlinked page directory before and after rendering', async () => {
+    const pages = path.join(root, 'src/real')
+    fs.mkdirSync(pages)
+    fs.symlinkSync(pages, path.join(root, 'src/pages/linked'), 'junction')
+    fs.writeFileSync(
+      path.join(pages, 'foo.vue'),
+      '<template><div /></template><style>div { color: red }</style>',
+    )
+
+    const activeServer = await createTestServer()
+    const early = await collect('linked/foo')
+    // Vize retains the symlink path, while plugin-vue uses the real path.
+    const source = useVize ? '/src/pages/linked/foo.vue' : '/src/real/foo.vue'
+    expect(early).toEqual([source + '?vue&type=style&index=0&lang.css'])
+
+    await getServerEnvironment(activeServer).runner.import(
+      path.join(root, 'src/pages/linked/foo.vue'),
+    )
+    await expect(collect('linked/foo')).resolves.toEqual(early)
+  })
+
   test('returns CSS IDs without applying base paths or server origins', async () => {
     fs.writeFileSync(
       path.join(root, 'src/pages/foo.vue'),
