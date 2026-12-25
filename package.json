@@ -57,7 +57,7 @@
     "changelogithub": "15.0.5",
     "diffable-html": "6.0.1",
     "happy-dom": "21.0.4",
-    "oxc-minify": "0.163.0",
+    "oxc-minify": "0.164.0",
     "playwright": "1.66.1",
     "typescript": "7.1.2",
     "vite": "catalog:",
