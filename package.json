@@ -51,7 +51,7 @@
     "@types/diffable-html": "5.0.2",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "catalog:",
-    "@vizejs/vite-plugin": "0.929.0",
+    "@vizejs/vite-plugin": "0.930.0",
     "@vue/server-renderer": "3.5.48",
     "bumpp": "12.3.0",
     "changelogithub": "15.0.5",
