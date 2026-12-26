@@ -212,8 +212,8 @@ importers:
         specifier: ^15.0.0
         version: 15.0.10
       magic-string:
-        specifier: ^0.30.21
-        version: 0.30.21
+        specifier: ^1.0.0
+        version: 1.4.5
     devDependencies:
       '@babel/types':
         specifier: 8.1.8
