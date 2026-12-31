@@ -210,7 +210,7 @@ importers:
         version: 3.7.0(supports-color@10.2.2)
       glob:
         specifier: ^15.0.0
-        version: 15.0.16
+        version: 15.0.17
       magic-string:
         specifier: ^0.30.21
         version: 0.30.21
@@ -2710,8 +2710,8 @@ packages:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
     engines: {node: '>= 6'}
 
-  glob@15.0.16:
-    resolution: {integrity: sha512-+3WQYWXYbqfr0veqoOS5ll0bdV6FFGNG+b6uIyhQJvgt4h2z0bhuvwtO3G5TwlmTdNN2whINgJEr2cgqFkSSYw==}
+  glob@15.0.17:
+    resolution: {integrity: sha512-ZClFXPgIQl/n2mIs2fLmWdbzqW73zXTxz3woo0+UkRHC+eN3HqP/y52rWgDtjjXdTJr/lG8gbExvZBAQKWvLHw==}
     engines: {node: 20 || >=22}
 
   gopd@1.2.0:
@@ -5623,7 +5623,7 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.16:
+  glob@15.0.17:
     dependencies:
       minimatch: 11.0.28
       path-scurry: 4.1.6
