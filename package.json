@@ -43,7 +43,7 @@
     "@vue/compiler-core": "^3.5.28",
     "connect": "^3.7.0",
     "glob": "^15.0.0",
-    "magic-string": "^0.30.21"
+    "magic-string": "^1.0.0"
   },
   "devDependencies": {
     "@babel/types": "8.1.8",
